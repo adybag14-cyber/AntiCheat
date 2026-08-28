@@ -5,8 +5,10 @@ with the current deep dive focused on `Randgrid.sys`.
 
 This repository contains original analysis, reproducible static-analysis tools,
 and compact derived evidence. It does **not** contain Activision binaries,
-extracted application bundles, private symbols, Ghidra databases, or live
-anti-cheat captures.
+extracted application bundles, private symbols, or Ghidra databases. It now
+also contains a **bounded live capture** (one non-admin sample of the running
+stack) — see [`docs/08-live-analysis.md`](docs/08-live-analysis.md) — but the
+live evidence is a timestamped sample, not a hash-pinned input.
 
 ## Latest confirmed Randgrid results
 
@@ -36,6 +38,30 @@ The authoritative narrative is
 [`docs/07-randgrid-deep-dive.md`](docs/07-randgrid-deep-dive.md). It explicitly
 separates import presence, linkage stubs, exact call sites, high-confidence
 inferences, and unresolved behavior.
+
+## Live capture (dynamic complement)
+
+[`docs/08-live-analysis.md`](docs/08-live-analysis.md) is the **dynamic**
+complement to the static chain: a single non-admin user-mode process observed
+the *running* RICOCHET stack (driver service, device, broker pipe, and game
+memory map). The machine-generated sample is
+[`evidence/live-capture.json`](evidence/live-capture.json); the probe is
+[`scripts/live_capture.py`](scripts/live_capture.py) (pure `ctypes`, tiered so a
+low-privilege run is safe). Headline live findings:
+
+- the driver's device `\\.\Randgrid` **exists but is Access-Denied** to a
+  non-admin opener — the `ObRegisterCallbacks` protection the static report
+  inferred is now **observed firing**;
+- the broker pipe `\\.\pipe\COD.Broker.v1` is **openable and peekable** by
+  non-admin (the user-mode side is protected *less* than the kernel side);
+- the game `cod.exe` **opens but its module/region map enumerates to zero** for
+  a non-admin opener (the address space is opaque without elevation);
+- only the **Steam** driver service (`atvi-randgrid_sr`) is **Running**; the
+  Battle.net and MS Store variants are Stopped (per-store, on-demand driver).
+
+The live pass is a **timestamped sample**, not a hash-pinned input, and it ran
+at **tier 2** (observe + probe + trap) with **no injection, no IOCTL writes,
+and no driver load/unload**.
 
 ## Reproduce the call census
 
@@ -84,15 +110,19 @@ is also not use evidence until a caller to that stub is recovered.
 
 ## Repository map
 
-- [`docs/`](docs/) — the static-analysis report chain, corrections, and current
-  Randgrid deep dive.
+- [`docs/`](docs/) — the static-analysis report chain, corrections, current
+  Randgrid deep dive, and the live-capture report (doc 08).
 - [`scripts/randgrid_deep_xrefs.py`](scripts/randgrid_deep_xrefs.py) — tested,
   deterministic PE/IAT/stub/unwind analyzer.
+- [`scripts/live_capture.py`](scripts/live_capture.py) — tiered live-capture
+  probe (pure `ctypes`): observe / probe / memory-trap / optional injection.
+- [`scripts/live_discover.ps1`](scripts/live_discover.ps1) — PowerShell
+  live-state discovery helper (services, devices, pipes, game identity).
 - [`scripts/ghidra/`](scripts/ghidra/) — read-only Ghidra evidence exporters.
 - [`scripts/historical/`](scripts/historical/) — provenance scripts from reports
   05–06; not authoritative for behavior claims.
 - [`evidence/`](evidence/) — compact generated JSON/Markdown without driver
-  bytes.
+  bytes, plus the live-capture sample.
 - [`tests/`](tests/) — helper tests and a published-evidence contract.
 
 ## Non-goals and boundaries
@@ -100,10 +130,16 @@ is also not use evidence until a caller to that stub is recovered.
 This repository does not provide:
 
 - anti-cheat bypasses, disabling, evasion, concealment, or process attachment;
-- live driver/device probing or undocumented IOCTL recipes;
+- undocumented IOCTL recipes (the live pass *opens* the device but does not
+  *drive* IOCTLs);
 - game input automation or cheating functionality;
 - redistribution of third-party proprietary binaries or decompiled source;
 - claims that a plan or static capability proves observed runtime behavior.
+
+The live-capture pass (doc 08) is a **bounded, non-admin, tier-2** observation:
+it opens the device and broker pipe and enumerates the game's address space, but
+performs **no injection, no IOCTL writes, and no driver load/unload**. It is a
+timestamped sample, not a hash-pinned input.
 
 The work is independent research and is not affiliated with or endorsed by
 Activision, Microsoft, or the RICOCHET team. See [`NOTICE.md`](NOTICE.md) for the

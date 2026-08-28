@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "captured_utc": "2026-08-28T21:55:50.434944+00:00",
+  "host": "PRECISION5690",
+  "user": "adyba",
+  "admin": false,
+  "game_pid": 44880,
+  "max_tier": 2,
+  "tier0_observe": {
+    "processes": [
+      {
+        "Name": "CODBrokerService.exe",
+        "ProcessId": 54312,
+        "ParentProcessId": 1672,
+        "CommandLine": null
+      },
+      {
+        "Name": "codCrashHandler.exe",
+        "ProcessId": 49344,
+        "ParentProcessId": 54312,
+        "CommandLine": null
+      },
+      {
+        "Name": "bootstrapper.exe",
+        "ProcessId": 51940,
+        "ParentProcessId": 17400,
+        "CommandLine": "\"D:\\SteamLibrary\\steamapps\\common\\Call of Duty HQ\\bootstrapper.exe\" cod.exe"
+      },
+      {
+        "Name": "bootstrapperCrashHandler.exe",
+        "ProcessId": 54564,
+        "ParentProcessId": 51940,
+        "CommandLine": "D:\\\\SteamLibrary\\steamapps\\common\\Call of Duty HQ\\\\bootstrappercrashhandler.exe --project \"bootstrapper\" --engine_pid 51940 --engine_build \"public_ship\" --engine_exec_name \"bootstrapper.exe\" --engine_changelist 1 --exception_info_addr 140700925348656 --shared_mutex_name \"namedMutex-20260828-113335945\" --folder_crashreport \"C:\\Users\\adyba\\AppData\\Local\\Activision\\bootstrapper\\crash_reports\" --folder_temp \"C:\\Users\\adyba\\AppData\\Local\\Temp\\\\Activision\\bootstrapper\\20260828-113335945\" --fullpath_datafile \"C:\\Users\\adyba\\AppData\\Local\\Temp\\\\Activision\\bootstrapper\\20260828-113335945\\datafile.json\" --fullpath_bnet_launcher \"D:\\\\SteamLibrary\\steamapps\\common\\Call of Duty HQ\\\\\" --used_version_lib \"0.24.1\" --used_version_app \"0.21.4\" --time_code \"20260828-113335945\" --throttle_dev 1.000000 --throttle_prod 0.020000 --titleid_dev 6031 --titleid_prod 6031 --first_party \"steam\" --first_party_project \"iw9\" --opt-allow_crash_upload --opt-allow_dump_generation --opt-packaged_build"
+      },
+      {
+        "Name": "cod.exe",
+        "ProcessId": 44880,
+        "ParentProcessId": 37200,
+        "CommandLine": "\"cod.exe\" hdeyguxs3zaumvlgvybm2vyc"
+      },
+      {
+        "Name": "codCrashHandler.exe",
+        "ProcessId": 30336,
+        "ParentProcessId": 44880,
+        "CommandLine": "D:\\\\SteamLibrary\\steamapps\\common\\Call of Duty HQ\\\\codCrashHandler.exe hdeyguxs3zaumvlgvybm2vyc --project \"cod\" --project_description_wide \"Call of Duty\ufffd\" --engine_pid 44880 --engine_build \"public_ship\" --engine_exec_name \"cod.exe\" --engine_changelist 28419153 --engine_depot \"sat\" --engine_branch \"etu\" --engine_version \"2.1.0\" --exception_info_addr 140701793171504 --shared_mutex_name \"namedMutex-20260828-160356043\" --folder_crashreport \"C:\\Users\\adyba\\AppData\\Local\\Activision\\Call of Duty\\crash_reports\" --folder_temp \"C:\\Users\\adyba\\AppData\\Local\\Temp\\\\Activision\\Call of Duty\\20260828-160356043\" --fullpath_datafile \"C:\\Users\\adyba\\AppData\\Local\\Temp\\\\Activision\\Call of Duty\\20260828-160356043\\datafile.json\" --fullpath_bnet_launcher \"\" --time_code \"20260828-160356043\" --throttle_dev 1.000000 --throttle_dev_fb 1.000000 --throttle_prod 0.020000 --throttle_prod_fb 0.020000 --titleid_dev 7420 --titleid_prod 7400 --first_party \"steam\" --first_party_project \"cod\" --opt-allow_crash_upload --opt-allow_dump_generation --opt-allow_runtime_dump_generation --opt-allow_popup_display --opt-packaged_build --opt-enable_save_dlog_events_feature --opt-allow_popup_display_post_preload"
+      }
+    ],
+    "services": [],
+    "drivers": [
+      {
+        "Name": "atvi-randgrid",
+        "State": "Stopped",
+        "StartMode": "Manual",
+        "PathName": "\\??\\C:\\ProgramData\\Battle.net_components\\randgridauks\\randgrid.sys"
+      },
+      {
+        "Name": "atvi-randgrid_msstore",
+        "State": "Stopped",
+        "StartMode": "Manual",
+        "PathName": "\\??\\C:\\XboxGames\\Call of Duty\\Content\\Randgrid.sys"
+      },
+      {
+        "Name": "atvi-randgrid_sr",
+        "State": "Running",
+        "StartMode": "Manual",
+        "PathName": "\\??\\D:\\SteamLibrary\\steamapps\\common\\Call of Duty HQ\\randgrid.sys"
+      }
+    ],
+    "devices": [
+      {
+        "name": "\\\\.\\Randgrid",
+        "opened": false,
+        "error": "5 (Access is denied.)"
+      },
+      {
+        "name": "\\\\.\\Global\\Randgrid",
+        "opened": false,
+        "error": "5 (Access is denied.)"
+      },
+      {
+        "name": "\\\\.\\GLOBALROOT\\Device\\Randgrid",
+        "opened": false,
+        "error": "5 (Access is denied.)"
+      }
+    ],
+    "pipes": [
+      "RuntimeIPCBrokerMultiInstanceDetector",
+      "runtimeipc_broker",
+      "codex-browser-use\\6c75ce5f-5f5a-4e59-96ec-86acc8e2c12d",
+      "codex-browser-use-09f22bd9-4e2a-409d-9df5-da29293bbdbe",
+      "codex-ipc",
+      "codex-computer-use-14e90447-c4b0-47e2-82eb-4d6f7ad7ac65",
+      "codex-browser-use-610cc356-99f4-4846-a56a-f4a4293fe3d6",
+      "codex-browser-use-d1610e71-5654-413c-9219-febffa2e09d7",
+      "codex-browser-use-5a3fd160-3557-4cbb-8ad9-818f471a7bd5",
+      "codex-browser-use-60a636ea-ac15-490c-9696-ed77e6e5c2af",
+      "codex-browser-use-515cce58-73fe-4d13-aad2-9d116121468a",
+      "codex-browser-use-94ae62fb-004e-4368-8282-c6ca65b99598",
+      "codex-browser-use-f4624c16-3882-48b8-b492-7fa56fcb38eb",
+      "codex-browser-use-5d59b7f0-a990-4cc7-a308-80446c7edff6",
+      "codex-browser-use-ba978f30-20fc-41b8-a5e8-2d99094d0fcc",
+      "codex-browser-use-007d1f7a-6aea-421f-a886-fd9277006f1a",
+      "codex-browser-use-5ab3f42e-d005-4046-a6b8-bae69baee7ee",
+      "COD.Broker.v1"
+    ]
+  },
+  "tier1_probe": {
+    "device": {
+      "opened": false,
+      "error": "5 (Access is denied.)"
+    },
+    "broker_pipe": {
+      "opened": true,
+      "handle": "0x320",
+      "peek_ok": true,
+      "bytes_available": 0,
+      "bytes_read": 0
+    },
+    "game": {
+      "opened": true,
+      "handle": "0x320",
+      "module_count": 0,
+      "modules": [],
+      "region_count": 0,
+      "protect_summary": {},
+      "largest_regions": []
+    }
+  },
+  "tier2_trap": {
+    "regions": [],
+    "traps": [],
+    "opened": true,
+    "rw_region_count": 0
+  }
+}
