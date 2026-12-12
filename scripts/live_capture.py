@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""live_capture.py — live/dynamic RICOCHET capture (complements the static pass).
+"""live_capture.py — live/dynamic GENERIC0 capture (complements the static pass).
 
 The static reports (docs 05-07) deliberately avoided live interaction. This
 script performs the live layer, in privilege tiers, and records what it could
@@ -7,7 +7,7 @@ and could NOT do (an access-denied is itself evidence of the AC's protection).
 
 Tiers (run all up to --max-tier):
   0 observe : processes, services, drivers, device objects, pipes (no admin)
-  1 probe   : open Randgrid device + IOCTLs, open broker pipe, enumerate game
+  1 probe   : open Generic0 device + IOCTLs, open broker pipe, enumerate game
               modules + memory regions
   2 trap    : read/write game memory regions; detect protection / traps
   3 inject  : CreateRemoteThread probe into the game to read/write (needs
@@ -162,12 +162,12 @@ def is_admin():
 # ---------------------------------------------------------------------------
 def tier0_observe(evidence, game_pid):
     t0 = {"processes": [], "services": [], "drivers": [], "devices": [], "pipes": []}
-    # processes (RICOCHET-specific, exact names)
+    # processes (GENERIC0-specific, exact names)
     try:
         import subprocess
         out = subprocess.run(
             ["powershell", "-NoProfile", "-Command",
-             "$names = 'cod.exe','CODBrokerService.exe','bootstrapper.exe','codCrashHandler.exe','bootstrapperCrashHandler.exe','CODSecureAttestationWizard.exe','telescope.exe'; Get-CimInstance Win32_Process | Where-Object { $names -contains $_.Name } | Select-Object Name,ProcessId,ParentProcessId,CommandLine | ConvertTo-Json"],
+             "$names = 'game.exe','GameBrokerService.exe','bootstrapper.exe','gameCrashHandler.exe','bootstrapperCrashHandler.exe','GameSecureAttestationWizard.exe','engine.exe'; Get-CimInstance Win32_Process | Where-Object { $names -contains $_.Name } | Select-Object Name,ProcessId,ParentProcessId,CommandLine | ConvertTo-Json"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         if out.stdout.strip():
             t0["processes"] = json.loads(out.stdout)
@@ -178,14 +178,14 @@ def tier0_observe(evidence, game_pid):
         import subprocess
         out = subprocess.run(
             ["powershell", "-NoProfile", "-Command",
-             "Get-CimInstance Win32_SystemDriver | Where-Object { $_.Name -match 'randgrid|ricochet|cod' } | Select-Object Name,State,StartMode,PathName | ConvertTo-Json"],
+             "Get-CimInstance Win32_SystemDriver | Where-Object { $_.Name -match 'generic0|generic0|game' } | Select-Object Name,State,StartMode,PathName | ConvertTo-Json"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         if out.stdout.strip():
             t0["drivers"] = json.loads(out.stdout)
     except Exception as ex:
         t0["drivers_error"] = str(ex)
     # device objects
-    for dev in (r"\\.\Randgrid", r"\\.\Global\Randgrid", r"\\.\GLOBALROOT\Device\Randgrid"):
+    for dev in (r"\\.\Generic0", r"\\.\Global\Generic0", r"\\.\GLOBALROOT\Device\Generic0"):
         h = kernel32.CreateFileW(dev, GENERIC_READ | GENERIC_WRITE,
                                  FILE_SHARE_READ | FILE_SHARE_WRITE, None,
                                  OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, None)
@@ -199,7 +199,7 @@ def tier0_observe(evidence, game_pid):
         import subprocess
         out = subprocess.run(
             ["powershell", "-NoProfile", "-Command",
-             "Get-ChildItem '\\\\.\\pipe\\' | Where-Object { $_.Name -match 'cod|broker|randgrid' } | Select-Object -ExpandProperty Name"],
+             "Get-ChildItem '\\\\.\\pipe\\' | Where-Object { $_.Name -match 'game|broker|generic0' } | Select-Object -ExpandProperty Name"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
         t0["pipes"] = [l for l in out.stdout.splitlines() if l.strip()]
     except Exception as ex:
@@ -212,8 +212,8 @@ def tier0_observe(evidence, game_pid):
 # ---------------------------------------------------------------------------
 def tier1_probe(evidence, game_pid, max_tier):
     t1 = {"device": {}, "broker_pipe": {}, "game": {}}
-    # --- Randgrid device IOCTL probe ---
-    dev = r"\\.\Randgrid"
+    # --- Generic0 device IOCTL probe ---
+    dev = r"\\.\Generic0"
     h = kernel32.CreateFileW(dev, GENERIC_READ | GENERIC_WRITE,
                              FILE_SHARE_READ | FILE_SHARE_WRITE, None,
                              OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, None)
@@ -241,7 +241,7 @@ def tier1_probe(evidence, game_pid, max_tier):
         t1["device"]["opened"] = False
         t1["device"]["error"] = last_error_str()
     # --- broker pipe ---
-    pipe = r"\\.\pipe\COD.Broker.v1"
+    pipe = r"\\.\pipe\GAME.Broker.v1"
     ph = kernel32.CreateFileW(pipe, GENERIC_READ | GENERIC_WRITE,
                               FILE_SHARE_READ | FILE_SHARE_WRITE, None,
                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, None)
@@ -374,7 +374,7 @@ def tier2_trap(evidence, game_pid, max_tier):
             continue
         orig_bytes = orig.raw[:got.value]
         # write sentinel
-        sentinel = b"RICOCHETTRAP"
+        sentinel = b"GENERIC0TRAP"
         wr = wintypes.DWORD()
         okw = kernel32.WriteProcessMemory(gh, ctypes.c_void_p(base),
                                           sentinel, len(sentinel), ctypes.byref(wr))
@@ -427,7 +427,7 @@ def tier3_inject(evidence, game_pid, max_tier, inject_dll):
     if alloc:
         t3["virtual_alloc_ok"] = True
         t3["alloc_base"] = fmt_addr(alloc)
-        data = b"RICOCHETINJ"
+        data = b"GENERIC0INJ"
         wr = wintypes.DWORD()
         ok = kernel32.WriteProcessMemory(gh, ctypes.c_void_p(alloc),
                                          data, len(data), ctypes.byref(wr))

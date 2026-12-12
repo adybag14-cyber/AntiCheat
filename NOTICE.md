@@ -1,8 +1,8 @@
 # Publication and licensing notice
 
 This repository is an independent static-analysis research project. It is not
-affiliated with, endorsed by, or sponsored by Activision, Microsoft, or the
-RICOCHET Anti-Cheat team.
+affiliated with, endorsed by, or sponsored by Vendor, Microsoft, or the
+GENERIC0 Anti-Cheat team.
 
 The repository's MIT license applies to repository-authored scripts, tests, and
 original explanatory text. It does not grant rights to third-party software,
@@ -10,7 +10,7 @@ trademarks, binaries, embedded resources, or decompiled source.
 
 The following material is intentionally excluded:
 
-- `Randgrid.sys` and all other game/application executables;
+- `Generic0.sys` and all other game/application executables;
 - extracted .NET single-file bundles and application assemblies;
 - Ghidra project databases and bulk decompiler output;
 - live named-pipe, device, service, game, or network captures;

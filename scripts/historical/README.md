@@ -5,6 +5,6 @@ predate the exact IAT/stub/unwind analyzer and use simpler heuristics, hard-code
 local input locations, and—in the disassembler—limited/linear entry-point views.
 
 Do not use them as authority for claims such as “this import is called,” “this is
-DriverEntry,” or “this behavior is implemented.” The authoritative Randgrid tool
-is `../randgrid_deep_xrefs.py`, and the authoritative interpretation is
-`../../docs/07-randgrid-deep-dive.md`.
+DriverEntry,” or “this behavior is implemented.” The authoritative Generic0 tool
+is `../generic0_deep_xrefs.py`, and the authoritative interpretation is
+`../../docs/07-generic0-deep-dive.md`.

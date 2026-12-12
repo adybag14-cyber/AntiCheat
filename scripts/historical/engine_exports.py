@@ -1,4 +1,4 @@
-"""Static export/runtime fingerprinting for telescope24/25.dll.
+"""Static export/runtime fingerprinting for engine24/25.dll.
 
 Reads PE files only. Produces a deterministic JSON artifact with every export,
 MSVC-demangled names (via Windows dbghelp), namespace counts, string
@@ -17,9 +17,9 @@ from pathlib import Path
 import pefile
 
 
-GAME = Path(r"D:\SteamLibrary\steamapps\common\Call of Duty HQ")
-TARGETS = [GAME / "telescope24.dll", GAME / "telescope25.dll"]
-OUTPUT = Path(__file__).resolve().parent / "analysis" / "telescope-export-analysis.json"
+GAME = Path(r"D:\SteamLibrary\steamapps\common\Sample Game HQ")
+TARGETS = [GAME / "engine24.dll", GAME / "engine25.dll"]
+OUTPUT = Path(__file__).resolve().parent / "analysis" / "engine-export-analysis.json"
 
 NAMESPACES = (
     "JSC",
@@ -38,8 +38,8 @@ FINGERPRINT_TERMS = (
     "WTF",
     "bmalloc",
     "Yarr",
-    "Activision",
-    "telescope",
+    "Vendor",
+    "engine",
     "telemetry",
     "datax",
 )
@@ -154,8 +154,8 @@ def main() -> None:
         common = set(left_exports) & set(right_exports)
         comparison = {
             "common_export_names": len(common),
-            "only_telescope24": sorted(set(left_exports) - set(right_exports)),
-            "only_telescope25": sorted(set(right_exports) - set(left_exports)),
+            "only_engine24": sorted(set(left_exports) - set(right_exports)),
+            "only_engine25": sorted(set(right_exports) - set(left_exports)),
             "common_same_rva": sum(left_exports[name] == right_exports[name] for name in common),
             "byte_size_delta": right["size"] - left["size"],
         }

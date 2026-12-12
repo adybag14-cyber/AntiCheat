@@ -1,4 +1,4 @@
-"""Deterministic deep static xref census for Randgrid.sys.
+"""Deterministic deep static xref census for Generic0.sys.
 
 This script reads the PE on disk. It does not load the driver, open its device,
 connect to a service, or interact with a running game. It combines four sources
@@ -39,8 +39,8 @@ if SCRIPT_DIRECTORY.name == "scripts" and (SCRIPT_DIRECTORY.parent / "evidence")
     DEFAULT_OUTPUT_DIRECTORY = SCRIPT_DIRECTORY.parent / "evidence"
 else:
     DEFAULT_OUTPUT_DIRECTORY = SCRIPT_DIRECTORY / "analysis"
-DEFAULT_JSON = DEFAULT_OUTPUT_DIRECTORY / "randgrid-deep-xrefs.json"
-DEFAULT_MARKDOWN = DEFAULT_OUTPUT_DIRECTORY / "randgrid-deep-xrefs.md"
+DEFAULT_JSON = DEFAULT_OUTPUT_DIRECTORY / "generic0-deep-xrefs.json"
+DEFAULT_MARKDOWN = DEFAULT_OUTPUT_DIRECTORY / "generic0-deep-xrefs.md"
 
 EXECUTE = 0x20000000
 KERNEL_NAME_TOKEN = re.compile(
@@ -131,10 +131,10 @@ FOCUS_GROUPS: dict[str, tuple[str, ...]] = {
 }
 
 STRING_TARGETS = (
-    r"\Device\Randgrid",
-    r"\DosDevices\Randgrid",
-    "Randgrid Driver",
-    "Randgrid.pdb",
+    r"\Device\Generic0",
+    r"\DosDevices\Generic0",
+    "Generic0 Driver",
+    "Generic0.pdb",
     "ECDSA_P256",
     "ECCPUBLICBLOB",
     "SHA256",
@@ -640,7 +640,7 @@ def write_markdown(payload: dict[str, Any], output: Path) -> None:
     runtime = payload["runtime_functions"]
     imports = payload["imports"]
     lines = [
-        "# Randgrid.sys — deep PE/IAT/unwind evidence",
+        "# Generic0.sys — deep PE/IAT/unwind evidence",
         "",
         f"- SHA-256: `{source['sha256']}`",
         f"- Size: `{source['size']}` bytes",
@@ -720,7 +720,7 @@ def write_markdown(payload: dict[str, Any], output: Path) -> None:
                     f"- `{row['name']}`: `{hex_value(reference['instruction_va'])}` calls stub "
                     f"`{hex_value(reference['stub_va'])}` (`{reference['instruction']}`), {containing}"
                 )
-    lines.extend(["", "## Located Randgrid strings and static xrefs", ""])
+    lines.extend(["", "## Located Generic0 strings and static xrefs", ""])
     for row in payload["located_strings"]:
         lines.append(
             f"- `{row['text']}` ({row['encoding']}) at RVA `{hex_value(row['rva'])}` in `{row['section']}`"

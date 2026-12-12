@@ -29,3 +29,6 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local build config (original->generic token mapping; keeps committed tools generic)
+*.local.json

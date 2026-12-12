@@ -1,9 +1,9 @@
-# RICOCHET Anti-Cheat — Disassembly & PE Findings
+# GENERIC0 Anti-Cheat — Disassembly & PE Findings
 
 **Date:** 2026-08-28
 **Host:** Windows 11 Pro (build 26200), local x86-64 workstation
-**Game:** Call of Duty HQ (Steam), `D:\SteamLibrary\steamapps\common\Call of Duty HQ`
-**Companion docs:** `06-completed-deep-static-analysis.md`, `07-randgrid-deep-dive.md`
+**Game:** Sample Game HQ (Steam), `D:\SteamLibrary\steamapps\common\Sample Game HQ`
+**Companion docs:** `06-completed-deep-static-analysis.md`, `07-generic0-deep-dive.md`
 
 ---
 
@@ -20,7 +20,7 @@ binaries directly.
 - Custom scripts in this folder: `pe_analyze.py`, `disasm.py`, `deep.py`
   (outputs: `pe_analysis.json`, `disasm_report.json`, `deep_report.json`)
 
-**Scope:** every RICOCHET component that was running or present on disk at analysis
+**Scope:** every GENERIC0 component that was running or present on disk at analysis
 time — the bootstrapper, the game client, the broker service, the crash handler,
 the attestation wizard, the kernel driver, and the telemetry DLL.
 
@@ -37,33 +37,33 @@ the behavior claims that this first pass inferred too aggressively.
 
 | Binary | Path | Size | Machine | Subsystem | Role |
 |---|---|---:|---|---|---|
-| `bootstrapper.exe` | `…\Call of Duty HQ\` | 379,888 B | x86-64 | windows-gui | RICOCHET launcher / service manager |
-| `cod.exe` | `…\Call of Duty HQ\` | 479,249,392 B (~457 MB) | x86-64 | windows-gui | Game client (hosts AC) |
-| `CODBrokerService.exe` | `C:\ProgramData\Activision\Call of Duty\` | 165,872 B | x86-64 | windows-cui | Broker Windows service |
-| `codCrashHandler.exe` | `C:\ProgramData\Activision\Call of Duty\` | 1,514,480 B | x86-64 | windows-cui | Crash capture + upload |
-| `CODSecureAttestationWizard.exe` | `…\Call of Duty HQ\` | 67,301,808 B (~64 MB) | x86-64 | windows-gui | .NET attestation UI |
-| `Randgrid.sys` | `…\Call of Duty HQ\` | 13,130,616 B (~12.5 MB) | x86-64 | **native** (kernel) | Kernel-mode driver |
-| `telescope25.dll` | `…\Call of Duty HQ\` | 35,474,928 B (~34 MB) | x86-64 | windows-gui | Telemetry / "telescope" DLL |
+| `bootstrapper.exe` | `…\Sample Game HQ\` | 379,888 B | x86-64 | windows-gui | GENERIC0 launcher / service manager |
+| `game.exe` | `…\Sample Game HQ\` | 479,249,392 B (~457 MB) | x86-64 | windows-gui | Game client (hosts AC) |
+| `GameBrokerService.exe` | `C:\ProgramData\Vendor\Sample Game\` | 165,872 B | x86-64 | windows-cui | Broker Windows service |
+| `gameCrashHandler.exe` | `C:\ProgramData\Vendor\Sample Game\` | 1,514,480 B | x86-64 | windows-cui | Crash capture + upload |
+| `GameSecureAttestationWizard.exe` | `…\Sample Game HQ\` | 67,301,808 B (~64 MB) | x86-64 | windows-gui | .NET attestation UI |
+| `Generic0.sys` | `…\Sample Game HQ\` | 13,130,616 B (~12.5 MB) | x86-64 | **native** (kernel) | Kernel-mode driver |
+| `engine25.dll` | `…\Sample Game HQ\` | 35,474,928 B (~34 MB) | x86-64 | windows-gui | Telemetry / "engine" DLL |
 
-All seven are **x86-64**. Only `Randgrid.sys` is a **native** (kernel) subsystem;
+All seven are **x86-64**. Only `Generic0.sys` is a **native** (kernel) subsystem;
 the rest are user-mode. All seven carry a **valid Authenticode signature** from
-**Activision Publishing Inc** (verified via `Get-AuthenticodeSignature`, status
+**Example Vendor Ltd. Inc** (verified via `Get-AuthenticodeSignature`, status
 `Valid` on every file).
 
 ---
 
-## 3. bootstrapper.exe — RICOCHET launcher / service manager
+## 3. bootstrapper.exe — GENERIC0 launcher / service manager
 
 **Size:** 379,888 B · **Sections:** `.text .rdata .data .pdata .fptable .rsrc .reloc`
 **Imports:** KERNEL32 (129), ADVAPI32 (19), USER32 (10), SHELL32 (4), VERSION (3), ole32 (1)
 **Exports:** 0 · **TLS:** none · **Delay imports:** none
 
-The bootstrapper is the **service manager** for RICOCHET. Its string pool is
+The bootstrapper is the **service manager** for GENERIC0. Its string pool is
 decisive about what it does:
 
-- `Ricochet Anti-Cheat`, `Ricochet Service Manager`, `RicochetServiceManager`
-- `COD.Broker.Service` — the Windows service it owns
-- `CODBrokerService.exe`, `CODBrokerInstaller.exe` — the service binary + installer
+- `Generic0 Anti-Cheat`, `Generic0 Service Manager`, `Generic0ServiceManager`
+- `GAME.Broker.Service` — the Windows service it owns
+- `GameBrokerService.exe`, `GameBrokerInstaller.exe` — the service binary + installer
   it launches
 - `Broker service update needed: %u.%u.%u.%u > %u.%u.%u.%u` — version-gated
   service (re)install
@@ -77,19 +77,19 @@ decisive about what it does:
   `bootstrappercrashhandler.exe`, `--folder_crashreport`, `--opt-allow_crash_upload`,
   `--opt-allow_old_crashes_reupload`, `dw_upload_url`, `crashfiles`,
   `old_crashes_reupload`, `Failed to create the crash evidence file (error code %u)`
-- Registry: `SOFTWARE\Activision\Call Of Duty`
+- Registry: `SOFTWARE\Vendor\Sample Game`
 
 **PDB path leaked:** `E:\sat_etu\game\pc\bootstrapper.pdb` (build machine path).
 
 **Read:** the bootstrapper is a thin **orchestrator**. It does not itself do
-anti-cheat work — it (re)installs and reference-counts the `COD.Broker.Service`
-Windows service, launches `CODBrokerService.exe`, and wires up the crash handler
+anti-cheat work — it (re)installs and reference-counts the `GAME.Broker.Service`
+Windows service, launches `GameBrokerService.exe`, and wires up the crash handler
 with upload options. The `refcount` strings explain why the broker service keeps
 running across multiple game launches.
 
 ---
 
-## 4. CODBrokerService.exe — the broker Windows service
+## 4. GameBrokerService.exe — the broker Windows service
 
 **Size:** 165,872 B · **Sections:** `.text .rdata .data .pdata buildinf .rsrc .reloc`
 **Imports:** KERNEL32 (65), MSVCP140 (37), ADVAPI32 (17), VCRUNTIME140 (13),
@@ -99,25 +99,25 @@ api-ms-win-crt-* (runtime), `tbs.dll` (1), `ncrypt.dll` (5)
 The broker is the **long-lived user-mode service** that the bootstrapper manages.
 Key strings:
 
-- `\.\pipe\COD.Broker.v1` — **named pipe** the game talks to the broker over
-- `broker_service`, `broker_service.log`, `CODBrokerService`, `COD.Broker.Service`
-- `"executable_name": "CODBrokerService.exe"` — JSON config describing itself
-- `ActivisionAIK` — an **AIK** (Activision Identity Key / attestation key) token
+- `\.\pipe\GAME.Broker.v1` — **named pipe** the game talks to the broker over
+- `broker_service`, `broker_service.log`, `GameBrokerService`, `GAME.Broker.Service`
+- `"executable_name": "GameBrokerService.exe"` — JSON config describing itself
+- `VendorAIK` — an **AIK** (Vendor Identity Key / attestation key) token
 - Crash-handler strings identical to the bootstrapper's (shared crash lib):
   `Failed to initialize crash handler`, `crashfiles`, `--folder_crashreport`,
   `is_bootcrash`, `dw_upload_url`, `CrashHandler_CmdlineSetOptions`
-- Registry: `Software\Activision\Call of Duty`
-- **PDB path leaked:** `C:\workspace\sat_etu\game\pc\CODBrokerService.pdb`
+- Registry: `Software\Vendor\Sample Game`
+- **PDB path leaked:** `C:\workspace\sat_etu\game\pc\GameBrokerService.pdb`
 
-**Read:** the broker is a small, self-contained service. The `COD.Broker.v1`
+**Read:** the broker is a small, self-contained service. The `GAME.Broker.v1`
 named pipe is the IPC channel between the game client and the service. The
-`ActivisionAIK` string and `ncrypt`/`tbs` imports point to **cryptographic
+`VendorAIK` string and `ncrypt`/`tbs` imports point to **cryptographic
 attestation** happening in the broker (signing/verifying identity keys). The
 `buildinf` section is a build-info section (version/build metadata).
 
 ---
 
-## 5. codCrashHandler.exe — crash capture + upload
+## 5. gameCrashHandler.exe — crash capture + upload
 
 **Size:** 1,514,480 B · **Sections:** `.text .rdata .data .pdata .rsrc .reloc`
 **Imports:** KERNEL32 (71), USER32 (49), MSVCP140 (42), GDI32 (15), WINHTTP (12),
@@ -129,9 +129,9 @@ It is a **protobuf-based** crash reporter (Google protobuf 3.13.0, built via
 vcpkg). Key strings:
 
 - **Upload endpoint (the big one):**
-  `https://ingest.datax.activision.com/messages?client=%S&env=%S&format=proto&target=%S&project=%S`
-  → crash data is POSTed as **protobuf** to Activision's `datax` ingest service
-- `iw-cod-crashhandler` — the client identifier sent to the ingest endpoint
+  `https://ingest.datax.vendor.com/messages?client=%S&env=%S&format=proto&target=%S&project=%S`
+  → crash data is POSTed as **protobuf** to Vendor's `datax` ingest service
+- `studio-a-game-crashhandler` — the client identifier sent to the ingest endpoint
 - `CrashLogsGenerator`, `CrashLogsGenerator.exe`, `CrashLogsGenerator_Dev.exe`
   — spawns a separate log-generator process
 - `CRASHLOGSGEN`, `crash_bundle_version_code`, `crash_title_id`,
@@ -142,8 +142,8 @@ vcpkg). Key strings:
 - Localized UI strings (FR/ES/DE/IT/PT) — a **GUI** crash-report dialog
   (`Dev configuration`, `Your feedback will be read by our development team`,
   `Please, can you describe what happened before the crash ?`)
-- `https://support.activision.com` (localized)
-- **PDB path leaked:** `C:\workspace\sat_etu\game\pc\codCrashHandler.pdb`
+- `https://support.vendor.com` (localized)
+- **PDB path leaked:** `C:\workspace\sat_etu\game\pc\gameCrashHandler.pdb`
 - **Build paths leaked:** `D:\p\vcpkg\buildtrees\protobuf\...`,
   `C:\workspace\sat_etu\code\toolset\apps\pccrashhandler\internal\network\...`
   (protobuf `.pb.cc` generated files: `dlog_event_crash.pb.cc`,
@@ -152,14 +152,14 @@ vcpkg). Key strings:
 
 **Read:** the crash handler is a **GUI + protobuf uploader**. It zips crash
 evidence, generates logs via a child `CrashLogsGenerator` process, and POSTs
-protobuf-encoded events to `ingest.datax.activision.com`. The `datax` ingest
-service is Activision's central telemetry/crash pipeline — the same one the
-`telescope` DLL likely feeds. The protobuf message names (`dlog_event_crash`,
+protobuf-encoded events to `ingest.datax.vendor.com`. The `datax` ingest
+service is Vendor's central telemetry/crash pipeline — the same one the
+`engine` DLL likely feeds. The protobuf message names (`dlog_event_crash`,
 `dlog_event_extch_crashzip_reupload`) reveal the event schema.
 
 ---
 
-## 6. CODSecureAttestationWizard.exe — .NET attestation UI
+## 6. GameSecureAttestationWizard.exe — .NET attestation UI
 
 **Size:** 67,301,808 B (~64 MB) · **Machine:** x86-64 · **Subsystem:** windows-gui
 **Sections:** `.text .CLR_UEF .rdata .data .pdata .didat Section .rsrc .reloc`
@@ -178,7 +178,7 @@ This is a **.NET (CoreCLR) single-file app** — the `.CLR_UEF` section and the
   → confirms **.NET single-file** (Corehost.Static) packaging
 - `https://aka.ms/dotnet/info`, `https://aka.ms/dotnet-core-applaunch?`
   → standard .NET app-launcher URLs
-- `CODSecureAttestationWizard.dll` — the embedded managed assembly
+- `GameSecureAttestationWizard.dll` — the embedded managed assembly
 - GUID `d38cc827-e34f-4453-9df4-1e796e9f1d07`
 - The huge "url" string hits are **false positives** — they are the .NET
   runtime's embedded HTML/JS resource blobs (the single-file host bundles a
@@ -187,19 +187,19 @@ This is a **.NET (CoreCLR) single-file app** — the `.CLR_UEF` section and the
 **Read:** the attestation wizard is a **.NET 8 single-file GUI** that walks the
 user through hardware/TPM attestation. The 64 MB size is almost entirely the
 bundled .NET runtime + resources, not app logic. The real attestation logic is
-in the managed `CODSecureAttestationWizard.dll` (IL, not native — so a
+in the managed `GameSecureAttestationWizard.dll` (IL, not native — so a
 `monodis`/`ilspycmd` pass would be the right tool, not capstone).
 
 ---
 
-## 7. Randgrid.sys — the kernel-mode driver (the core of RICOCHET)
+## 7. Generic0.sys — the kernel-mode driver (the core of GENERIC0)
 
 **Size:** 13,130,616 B (~12.5 MB) · **Machine:** x86-64 · **Subsystem:** native (kernel)
 **Sections:** `.text .rdata .data .pdata INIT .rsrc .reloc`
 **Imports:** `ntoskrnl.exe` (**673** symbols), `HAL.dll` (4), `ci.dll` (2), `cng.sys` (10)
 **Exports:** 0 · **TLS:** none
 
-This is the **kernel driver** — the heart of RICOCHET's anti-cheat. A 12.5 MB
+This is the **kernel driver** — the heart of GENERIC0's anti-cheat. A 12.5 MB
 kernel driver with **673 ntoskrnl imports** is a heavyweight. The import table
 defines its dependency surface; the later exact-call census in document 07
 determines which names have recovered callers.
@@ -255,7 +255,7 @@ routines from the import table alone.
 `ExGetFirmwareEnvironmentVariable` is capable of reading UEFI variables, and
 `ExRegisterCallback`/`ExCreateCallback` support executive callback objects.
 However, the follow-up Ghidra pass does not recover a direct caller for the
-firmware import in Randgrid, so this list does not prove a particular hardware-
+firmware import in Generic0, so this list does not prove a particular hardware-
 attestation flow. The concrete readiness checks are instead proved in the
 separately extracted `SecureAttestation.dll`.
 
@@ -307,15 +307,15 @@ was therefore not established by those names.
   unsupported.
 
 ### 7.7 Strings
-- Device objects: `\Device\Randgrid`, `\DosDevices\Randgrid` — the driver's
-  **device name** (user-mode opens `\\.\Randgrid` to talk to it).
-- `Randgrid Driver`, `Randgrid Driver with more comments`, `Randgrid.pdb`
-- `(C)2024 Activision Blizzard, Inc.`, `Activision Publishing Inc`
-- The "url" hits are **Authenticode cert CRL/OCSP** URLs (DigiCert + Microsoft
+- Device objects: `\Device\Generic0`, `\DosDevices\Generic0` — the driver's
+  **device name** (user-mode opens `\\.\Generic0` to talk to it).
+- `Generic0 Driver`, `Generic0 Driver with more comments`, `Generic0.pdb`
+- `(C)2024 Example Vendor Corp., LLC`, `Example Vendor Ltd. Inc`
+- The "url" hits are **Authenticode cert CRL/OCSP** URLs (CertAuthority + Microsoft
   Windows Third Party Component CA 2014) — the embedded signature chain, not
   network endpoints.
 
-**Read:** Randgrid.sys is a large, protected kernel-mode anti-cheat driver with
+**Read:** Generic0.sys is a large, protected kernel-mode anti-cheat driver with
 confirmed object/process/thread callbacks, device lifecycle calls, process and
 virtual-memory inspection, Code Integrity validation, CNG signature
 verification, and 18 `MmCopyMemory` call sites. Its flattened/indirect dispatcher
@@ -325,7 +325,7 @@ the exact reached-call surface and corrections.
 
 ---
 
-## 8. telescope25.dll — the "telescope" telemetry DLL
+## 8. engine25.dll — the "engine" telemetry DLL
 
 **Size:** 35,474,928 B (~34 MB) · **Machine:** x86-64 · **Subsystem:** windows-gui
 **Image base:** `0x180000000` (note: **not** the usual `0x140000000`)
@@ -339,16 +339,16 @@ The follow-up parser demangled every export. The runtime identity is now exact:
 JavaScriptCore C API export and 18 other/product-facing symbols. Those symbols
 include `CreateTelescopeInstance` and `GetChangelistNumberInterface`.
 
-`telescope24.dll` and `telescope25.dll` have the same 6,984 export names at the
-same 6,984 RVAs; `telescope25.dll` is eight bytes smaller. The export/import
+`engine24.dll` and `engine25.dll` have the same 6,984 export names at the
+same 6,984 RVAs; `engine25.dll` is eight bytes smaller. The export/import
 surface proves a bundled WebCore/WTF/JavaScriptCore runtime with networking and
-cryptographic capability. It does **not** prove that telescope sends to the
+cryptographic capability. It does **not** prove that engine sends to the
 `datax` endpoint found in the crash handler. Product-specific behavior beyond
 `CreateTelescopeInstance` remains a separate call-site/data-flow question.
 
 ---
 
-## 9. cod.exe — the game client (hosts the AC)
+## 9. game.exe — the game client (hosts the AC)
 
 **Size:** 479,249,392 B (~457 MB) · **Machine:** x86-64 · **Subsystem:** windows-gui
 **Image base:** `0x140000000`
@@ -358,37 +358,37 @@ ole32 (3), ADVAPI32 (5), SHELL32 (3), WINMM (2), IPHLPAPI (2), CRYPT32 (2)
 **Exports:** 0 · **TLS:** none
 
 The game client is a **457 MB** monolith. Its import table is the standard
-Win32 + Winsock + crypto set (identical shape to telescope25.dll's import
+Win32 + Winsock + crypto set (identical shape to engine25.dll's import
 counts — both are large native Windows apps). The anti-cheat logic is **not**
-in cod.exe's import table; it is **loaded at runtime** by the bootstrapper/broker
-machinery (Randgrid.sys, telescope25.dll, the broker service). cod.exe is the
+in game.exe's import table; it is **loaded at runtime** by the bootstrapper/broker
+machinery (Generic0.sys, engine25.dll, the broker service). game.exe is the
 **host** that the AC instruments.
 
-**Read:** cod.exe is the game itself. The AC attaches to it via the broker
-service + kernel driver. A targeted disassembly of cod.exe would be a
+**Read:** game.exe is the game itself. The AC attaches to it via the broker
+service + kernel driver. A targeted disassembly of game.exe would be a
 needle-in-haystack at 457 MB — the high-value targets are the smaller AC
-components (Randgrid.sys, broker, telescope), which is where we focused.
+components (Generic0.sys, broker, engine), which is where we focused.
 
 ---
 
 ## 10. Cross-cutting findings
 
-### 10.1 The RICOCHET stack (from the binaries)
+### 10.1 The GENERIC0 stack (from the binaries)
 ```
 bootstrapper.exe          (launcher / service manager, refcounted)
-   └─ CODBrokerService.exe  (Windows service, named-pipe IPC, AIK attestation)
-        └─ cod.exe           (game client — the host)
-             ├─ Randgrid.sys (protected kernel driver; callbacks/memory/CI/CNG surface)
-             ├─ telescope25.dll (WebCore/WTF/JSC runtime; 6,984 exports)
-             └─ codCrashHandler.exe (protobuf crash uploader → datax)
-CODSecureAttestationWizard.exe  (.NET 8 single-file attestation UI)
+   └─ GameBrokerService.exe  (Windows service, named-pipe IPC, AIK attestation)
+        └─ game.exe           (game client — the host)
+             ├─ Generic0.sys (protected kernel driver; callbacks/memory/CI/CNG surface)
+             ├─ engine25.dll (WebCore/WTF/JSC runtime; 6,984 exports)
+             └─ gameCrashHandler.exe (protobuf crash uploader → datax)
+GameSecureAttestationWizard.exe  (.NET 8 single-file attestation UI)
 ```
 
 ### 10.2 Build-infrastructure leaks (PDB / workspace paths)
 Every binary leaks its **build machine path** in its PDB / debug-info strings:
 - `E:\sat_etu\game\pc\bootstrapper.pdb`
-- `C:\workspace\sat_etu\game\pc\CODBrokerService.pdb`
-- `C:\workspace\sat_etu\game\pc\codCrashHandler.pdb`
+- `C:\workspace\sat_etu\game\pc\GameBrokerService.pdb`
+- `C:\workspace\sat_etu\game\pc\gameCrashHandler.pdb`
 - `C:\workspace\sat_etu\code\toolset\apps\pccrashhandler\...`
 - `D:\p\vcpkg\buildtrees\protobuf\...` (vcpkg protobuf build)
 - `D:\a\_work\1\s\src\coreclr\...` (.NET CoreCLR build)
@@ -397,18 +397,18 @@ Every binary leaks its **build machine path** in its PDB / debug-info strings:
 crash handler built via **vcpkg** and the wizard via **.NET CoreCLR**.
 
 ### 10.3 Network endpoints (from strings)
-- `https://ingest.datax.activision.com/messages?client=%S&env=%S&format=proto&target=%S&project=%S`
+- `https://ingest.datax.vendor.com/messages?client=%S&env=%S&format=proto&target=%S&project=%S`
   — the protobuf ingest endpoint directly evidenced in the crash handler.
-  This static pass did not establish a telescope call path to it.
-- `https://support.activision.com` — support link (localized).
+  This static pass did not establish a engine call path to it.
+- `https://support.vendor.com` — support link (localized).
 - `https://aka.ms/dotnet/info`, `https://aka.ms/dotnet-core-applaunch?` —
   .NET runtime URLs (wizard).
-- DigiCert + Microsoft CRL/OCSP URLs — Authenticode chain (not app traffic).
+- CertAuthority + Microsoft CRL/OCSP URLs — Authenticode chain (not app traffic).
 
 ### 10.4 Attestation / crypto surface
-- **Broker:** `ActivisionAIK` token + `ncrypt`/`tbs` imports → user-mode
+- **Broker:** `VendorAIK` token + `ncrypt`/`tbs` imports → user-mode
   attestation key handling.
-- **Randgrid.sys:** all ten CNG functions and both actual CI functions have
+- **Generic0.sys:** all ten CNG functions and both actual CI functions have
   recovered callers, supporting SHA-256/ECDSA-P256 verification plus file-object
   policy validation. The firmware-variable import still has no recovered caller.
 - **Wizard + `SecureAttestation.dll`:** the proved readiness path for TPM 2.0,
@@ -416,8 +416,8 @@ crash handler built via **vcpkg** and the wizard via **.NET CoreCLR**.
   service checks.
 
 ### 10.5 Signatures
-All 7 binaries: **Authenticode Valid**, signer **Activision Publishing Inc**.
-Randgrid.sys additionally carries the **Microsoft Windows Third Party
+All 7 binaries: **Authenticode Valid**, signer **Example Vendor Ltd. Inc**.
+Generic0.sys additionally carries the **Microsoft Windows Third Party
 Component CA 2014** chain (the attested-signer / WHQL path needed to load a
 kernel driver on modern Windows).
 
@@ -425,28 +425,28 @@ kernel driver on modern Windows).
 
 ## 11. What this adds over the prior clean-room pass
 
-The earlier research (docs 01–04) established RICOCHET's **architecture and
+The earlier research (docs 01–04) established GENERIC0's **architecture and
 behavior** without disassembling. This pass adds:
 
 1. **Concrete import-table evidence** for capability surfaces, with behavior
    claims limited to imports that also have resolved call sites. The later
    Ghidra pass confirms callback registration and `MmCopyMemory` use while
    recording negative results for several previously inferred behaviors.
-2. **The real network endpoint** (`ingest.datax.activision.com`, protobuf) and
-   the **IPC channel** (`\\.\pipe\COD.Broker.v1`).
+2. **The real network endpoint** (`ingest.datax.vendor.com`, protobuf) and
+   the **IPC channel** (`\\.\pipe\GAME.Broker.v1`).
 3. **Build-infrastructure leaks** (PDB/workspace paths) — useful for
    fingerprinting builds and correlating versions.
 4. **Component roles supported** from strings and static structure: bootstrapper =
    refcounted service manager; broker = named-pipe service + AIK; crash handler
-   = protobuf GUI uploader; wizard = .NET 8 single-file; Randgrid = kernel
-   driver; telescope = a product wrapper around WebCore/WTF/JavaScriptCore.
+   = protobuf GUI uploader; wizard = .NET 8 single-file; Generic0 = kernel
+   driver; engine = a product wrapper around WebCore/WTF/JavaScriptCore.
 
 ## 12. Deep-analysis follow-up status
 
 The original next-step list has been completed and reconciled in
 `06-completed-deep-static-analysis.md`:
 
-- Randgrid Ghidra analysis: completed to the protected static boundary.
+- Generic0 Ghidra analysis: completed to the protected static boundary.
 - Managed wizard extraction/decompilation: completed.
 - Native `SecureAttestation.dll` readiness analysis: completed.
 - Telescope export/runtime analysis: completed.
@@ -469,10 +469,10 @@ python .\scripts\historical\pe_analyze.py
 python .\scripts\historical\disasm.py
 python .\scripts\historical\deep.py
 
-# Use this tested analyzer for the authoritative Randgrid call census.
-python .\scripts\randgrid_deep_xrefs.py --target 'X:\path\to\Randgrid.sys'
+# Use this tested analyzer for the authoritative Generic0 call census.
+python .\scripts\generic0_deep_xrefs.py --target 'X:\path\to\Generic0.sys'
 ```
 
 The historical scripts are preserved for provenance and carry their original
-limitations. `randgrid_deep_xrefs.py` plus document 07 supersede their Randgrid
+limitations. `generic0_deep_xrefs.py` plus document 07 supersede their Generic0
 behavior inferences.

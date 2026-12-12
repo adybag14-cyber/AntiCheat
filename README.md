@@ -1,16 +1,16 @@
-# RICOCHET / Randgrid Static Research
+# GENERIC0 / Generic0 Static Research
 
-Evidence-backed, read-only research into the Windows RICOCHET component stack,
-with the current deep dive focused on `Randgrid.sys`.
+Evidence-backed, read-only research into the Windows GENERIC0 component stack,
+with the current deep dive focused on `Generic0.sys`.
 
 This repository contains original analysis, reproducible static-analysis tools,
-and compact derived evidence. It does **not** contain Activision binaries,
+and compact derived evidence. It does **not** contain Vendor binaries,
 extracted application bundles, private symbols, or Ghidra databases. It now
 also contains a **bounded live capture** (one non-admin sample of the running
 stack) — see [`docs/08-live-analysis.md`](docs/08-live-analysis.md) — but the
 live evidence is a timestamped sample, not a hash-pinned input.
 
-## Latest confirmed Randgrid results
+## Latest confirmed Generic0 results
 
 The analyzed driver has SHA-256:
 
@@ -35,7 +35,7 @@ The analyzed driver has SHA-256:
 | Dynamic routine-name candidates | 0 non-import plaintext candidates |
 
 The authoritative narrative is
-[`docs/07-randgrid-deep-dive.md`](docs/07-randgrid-deep-dive.md). It explicitly
+[`docs/07-generic0-deep-dive.md`](docs/07-generic0-deep-dive.md). It explicitly
 separates import presence, linkage stubs, exact call sites, high-confidence
 inferences, and unresolved behavior.
 
@@ -43,20 +43,20 @@ inferences, and unresolved behavior.
 
 [`docs/08-live-analysis.md`](docs/08-live-analysis.md) is the **dynamic**
 complement to the static chain: a single non-admin user-mode process observed
-the *running* RICOCHET stack (driver service, device, broker pipe, and game
+the *running* GENERIC0 stack (driver service, device, broker pipe, and game
 memory map). The machine-generated sample is
 [`evidence/live-capture.json`](evidence/live-capture.json); the probe is
 [`scripts/live_capture.py`](scripts/live_capture.py) (pure `ctypes`, tiered so a
 low-privilege run is safe). Headline live findings:
 
-- the driver's device `\\.\Randgrid` **exists but is Access-Denied** to a
+- the driver's device `\\.\Generic0` **exists but is Access-Denied** to a
   non-admin opener — the `ObRegisterCallbacks` protection the static report
   inferred is now **observed firing**;
-- the broker pipe `\\.\pipe\COD.Broker.v1` is **openable and peekable** by
+- the broker pipe `\\.\pipe\GAME.Broker.v1` is **openable and peekable** by
   non-admin (the user-mode side is protected *less* than the kernel side);
-- the game `cod.exe` **opens but its module/region map enumerates to zero** for
+- the game `game.exe` **opens but its module/region map enumerates to zero** for
   a non-admin opener (the address space is opaque without elevation);
-- only the **Steam** driver service (`atvi-randgrid_sr`) is **Running**; the
+- only the **Steam** driver service (`gen0-generic0_sr`) is **Running**; the
   Battle.net and MS Store variants are Stopped (per-store, on-demand driver).
 
 The live pass is a **timestamped sample**, not a hash-pinned input, and it ran
@@ -78,10 +78,10 @@ PowerShell:
 python -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
 
-& .\.venv\Scripts\python.exe .\scripts\randgrid_deep_xrefs.py `
-  --target 'X:\path\to\Randgrid.sys' `
-  --json .\evidence\randgrid-deep-xrefs.json `
-  --markdown .\evidence\randgrid-deep-xrefs.md
+& .\.venv\Scripts\python.exe .\scripts\generic0_deep_xrefs.py `
+  --target 'X:\path\to\Generic0.sys' `
+  --json .\evidence\generic0-deep-xrefs.json `
+  --markdown .\evidence\generic0-deep-xrefs.md
 
 & .\.venv\Scripts\python.exe -m unittest discover `
   -s .\tests -p 'test_*.py' -v
@@ -111,8 +111,8 @@ is also not use evidence until a caller to that stub is recovered.
 ## Repository map
 
 - [`docs/`](docs/) — the static-analysis report chain, corrections, current
-  Randgrid deep dive, and the live-capture report (doc 08).
-- [`scripts/randgrid_deep_xrefs.py`](scripts/randgrid_deep_xrefs.py) — tested,
+  Generic0 deep dive, and the live-capture report (doc 08).
+- [`scripts/generic0_deep_xrefs.py`](scripts/generic0_deep_xrefs.py) — tested,
   deterministic PE/IAT/stub/unwind analyzer.
 - [`scripts/live_capture.py`](scripts/live_capture.py) — tiered live-capture
   probe (pure `ctypes`): observe / probe / memory-trap / optional injection.
@@ -142,5 +142,5 @@ performs **no injection, no IOCTL writes, and no driver load/unload**. It is a
 timestamped sample, not a hash-pinned input.
 
 The work is independent research and is not affiliated with or endorsed by
-Activision, Microsoft, or the RICOCHET team. See [`NOTICE.md`](NOTICE.md) for the
+Vendor, Microsoft, or the GENERIC0 team. See [`NOTICE.md`](NOTICE.md) for the
 publication and licensing boundary.

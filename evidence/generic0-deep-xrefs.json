@@ -26361,7 +26361,7 @@
   "input": {
     "entry_rva": 12980224,
     "image_base": 5368709120,
-    "name": "Randgrid.sys",
+    "name": "Generic0.sys",
     "sha256": "4150290a810ebebe9f9e6b5bd32c60299f9f34c3d2b6f02b89590ed49a6b895e",
     "size": 13130616
   },
@@ -41808,7 +41808,7 @@
       "file_offset": 11241232,
       "rva": 11244304,
       "section": ".text",
-      "text": "\\DosDevices\\Randgrid",
+      "text": "\\DosDevices\\Generic0",
       "va": 5379953424
     },
     {
@@ -41816,7 +41816,7 @@
       "file_offset": 11241280,
       "rva": 11244352,
       "section": ".text",
-      "text": "\\Device\\Randgrid",
+      "text": "\\Device\\Generic0",
       "va": 5379953472
     },
     {
@@ -41824,7 +41824,7 @@
       "file_offset": 11252504,
       "rva": 11258648,
       "section": ".rdata",
-      "text": "Randgrid.pdb",
+      "text": "Generic0.pdb",
       "va": 5379967768
     },
     {
@@ -41832,7 +41832,7 @@
       "file_offset": 12991248,
       "rva": 13005072,
       "section": ".rsrc",
-      "text": "Randgrid Driver",
+      "text": "Generic0 Driver",
       "va": 5381714192
     },
     {
@@ -41840,7 +41840,7 @@
       "file_offset": 12991488,
       "rva": 13005312,
       "section": ".rsrc",
-      "text": "Randgrid Driver",
+      "text": "Generic0 Driver",
       "va": 5381714432
     },
     {
@@ -41848,7 +41848,7 @@
       "file_offset": 12991776,
       "rva": 13005600,
       "section": ".rsrc",
-      "text": "Randgrid Driver",
+      "text": "Generic0 Driver",
       "va": 5381714720
     }
   ],

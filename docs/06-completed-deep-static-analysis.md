@@ -1,4 +1,4 @@
-# RICOCHET Anti-Cheat — Completed Deep Static Analysis
+# GENERIC0 Anti-Cheat — Completed Deep Static Analysis
 
 **Date:** 2026-08-28
 
@@ -6,7 +6,7 @@
 
 **Supersedes:** the open task list in `05-disassembly-findings.md` §12
 
-> **Randgrid update:** `07-randgrid-deep-dive.md` adds an independent IAT/stub/
+> **Generic0 update:** `07-generic0-deep-dive.md` adds an independent IAT/stub/
 > unwind census and is authoritative where it corrects this initial Ghidra pass.
 
 ---
@@ -15,9 +15,9 @@
 
 | Previously open item | Status | Result |
 |---|---|---|
-| Ghidra/IDA pass on `Randgrid.sys` | **Completed to the static-analysis boundary** | The PE entry path, dispatcher, direct `ObRegisterCallbacks` registration path, selected memory-manager references, and negative call-site results are documented. The protected callback and a physical-memory walker cannot be named defensibly because the driver uses a flattened/indirect dispatcher. |
+| Ghidra/IDA pass on `Generic0.sys` | **Completed to the static-analysis boundary** | The PE entry path, dispatcher, direct `ObRegisterCallbacks` registration path, selected memory-manager references, and negative call-site results are documented. The protected callback and a physical-memory walker cannot be named defensibly because the driver uses a flattened/indirect dispatcher. |
 | Managed decompilation of the attestation wizard | **Completed** | The .NET single-file bundle was extracted; the managed assembly was decompiled; all 13 checks, native boundary, UI flow, AIK-enrollment flow, registry persistence, and logging paths were recovered. |
-| `telescope25.dll` export analysis | **Completed** | All 6,984 exports were parsed and demangled. The runtime is conclusively WebCore/WTF/JavaScriptCore. `telescope24.dll` and `telescope25.dll` expose the same names at the same RVAs. |
+| `engine25.dll` export analysis | **Completed** | All 6,984 exports were parsed and demangled. The runtime is conclusively WebCore/WTF/JavaScriptCore. `engine24.dll` and `engine25.dll` expose the same names at the same RVAs. |
 | Broker named-pipe analysis | **Completed statically** | The pipe server, access descriptor, connection loop, fixed header, bounded payload handling, dispatch table, and reply path were recovered without connecting to the live service. |
 | `MmGetSystemRoutineAddress` call-site/name analysis | **Completed with a negative result** | The import is present, but Ghidra found no direct resolved caller and the full plaintext string scan found zero non-import kernel-routine-name candidates. Dynamic targets cannot be enumerated honestly from this binary's static plaintext. |
 
@@ -31,12 +31,12 @@ The originally suggested **live** pipe trace was deliberately not performed. A l
 
 | Input | SHA-256 |
 |---|---|
-| `Randgrid.sys` | `4150290A810EBEBE9F9E6B5BD32C60299F9F34C3D2B6F02B89590ED49A6B895E` |
-| `CODBrokerService.exe` | `C7399FEC98E2C5A5E15D083A4685F2F1D31E7601550B11AC4ED1F58F367E6169` |
-| Extracted `CODSecureAttestationWizard.dll` | `956C5E6C664646E61440A9955955CE0A03E86E081AD724D9F028436E1EE9C9DA` |
+| `Generic0.sys` | `4150290A810EBEBE9F9E6B5BD32C60299F9F34C3D2B6F02B89590ED49A6B895E` |
+| `GameBrokerService.exe` | `C7399FEC98E2C5A5E15D083A4685F2F1D31E7601550B11AC4ED1F58F367E6169` |
+| Extracted `GameSecureAttestationWizard.dll` | `956C5E6C664646E61440A9955955CE0A03E86E081AD724D9F028436E1EE9C9DA` |
 | Extracted native `SecureAttestation.dll` | `B7B785A29354A36F4AFFB87BE55339FEB9BF0A3697414D0C81F1EFD2D2C99992` |
-| `telescope24.dll` | `B53A47898405456BE7E464E4E4D1B5C3D00178DD656E911B4FAE6308DFA718C5` |
-| `telescope25.dll` | `FA39D3EE032B3D897F8C09056D208F5B5DBF3E92B5C34836696085F8473C6C5B` |
+| `engine24.dll` | `B53A47898405456BE7E464E4E4D1B5C3D00178DD656E911B4FAE6308DFA718C5` |
+| `engine25.dll` | `FA39D3EE032B3D897F8C09056D208F5B5DBF3E92B5C34836696085F8473C6C5B` |
 
 ### 2.2 Local analysis tools
 
@@ -51,7 +51,7 @@ No system service, driver, game process, or binary was changed. The Ghidra proje
 
 ---
 
-## 3. `Randgrid.sys`: what Ghidra resolved
+## 3. `Generic0.sys`: what Ghidra resolved
 
 ### 3.1 Entry path and control-flow protection
 
@@ -155,10 +155,10 @@ The managed control flow is explicit:
 2. If automatic enrollment is enabled, require TPM 2.0 to be present, AMD firmware not to require the flagged update, and the AIK either to be absent or marked as a bad keyset.
 3. Launch `enrollaik.exe` with ShellExecute verb `runas`.
 4. Wait for the elevated process and collect its exit code.
-5. Write the exit code as DWORD `EnrollAIK` under `HKCU\Software\Activision\Call Of Duty`.
+5. Write the exit code as DWORD `EnrollAIK` under `HKCU\Software\Vendor\Sample Game`.
 6. Re-run the readiness checks after a successful enrollment result.
 
-Application logs and user settings are stored below `%LocalAppData%\Activision\SecureAttestationWizard`. The interface also persists EULA acceptance before enabling the normal workflow.
+Application logs and user settings are stored below `%LocalAppData%\Vendor\SecureAttestationWizard`. The interface also persists EULA acceptance before enabling the normal workflow.
 
 ---
 
@@ -168,10 +168,10 @@ Ghidra resolved the exported `SecureAttestationReadinessVerify` at `0x180002AD0`
 
 High-confidence native behavior:
 
-- Reads `EnrollAIK` from `HKLM\SOFTWARE\Activision\Call Of Duty`, then falls back to the HKCU key.
-- Opens the Service Control Manager and queries `COD.Broker.Service` for installation and disabled state; it may start the service during readiness processing.
+- Reads `EnrollAIK` from `HKLM\SOFTWARE\Vendor\Sample Game`, then falls back to the HKCU key.
+- Opens the Service Control Manager and queries `GAME.Broker.Service` for installation and disabled state; it may start the service during readiness processing.
 - Uses the `Microsoft Platform Crypto Provider`.
-- Opens the `ActivisionAIK` key through NCrypt.
+- Opens the `VendorAIK` key through NCrypt.
 - Queries `SmartCardKeyCertificate` to determine whether the AIK certificate exists.
 - Calls `Tbsi_GetDeviceInfo` and treats TPM major version `2` as the TPM 2.0 result.
 - Calls `Tbsi_Get_TCG_Log_Ex`/`Tbsi_Get_TCG_Log` and parses the TCG event log.
@@ -180,11 +180,11 @@ High-confidence native behavior:
 - Calls `GetFirmwareEnvironmentVariableW` with the zero GUID and interprets the Win32 result to distinguish UEFI firmware support from legacy BIOS mode.
 - Reads `HKLM\SYSTEM\Setup\SystemPartition`, opens the associated volume/disk path, and issues storage/volume `DeviceIoControl` queries (`0x560000` and `0x70050`) to correlate system-volume extents with partition metadata. The helper returns the boolean used by the GPT boot-partition check.
 
-This native DLL—not the managed UI and not a proved Randgrid call site—is where the concrete TPM, Secure Boot, firmware-mode, AIK, service, TCG-log, EFI-measurement, and boot-partition readiness logic resides.
+This native DLL—not the managed UI and not a proved Generic0 call site—is where the concrete TPM, Secure Boot, firmware-mode, AIK, service, TCG-log, EFI-measurement, and boot-partition readiness logic resides.
 
 ---
 
-## 6. `telescope24.dll` / `telescope25.dll`: runtime identified
+## 6. `engine24.dll` / `engine25.dll`: runtime identified
 
 Both versions export exactly `6,984` named symbols:
 
@@ -202,17 +202,17 @@ Version comparison:
 
 - Common names: `6,984 / 6,984`
 - Common names with identical RVA: `6,984 / 6,984`
-- Names unique to telescope24: `0`
-- Names unique to telescope25: `0`
+- Names unique to engine24: `0`
+- Names unique to engine25: `0`
 - File-size delta (`25 - 24`): `-8` bytes
 
-This conclusively identifies the embedded runtime as WebCore/WTF/JavaScriptCore. It does **not** prove, from the export table, that telescope sends data to `ingest.datax.activision.com`; that endpoint is directly evidenced in the crash handler, not telescope. Telescope's product-specific behavior begins at `CreateTelescopeInstance`, and resolving that behavior would require a separate call-site/data-flow pass.
+This conclusively identifies the embedded runtime as WebCore/WTF/JavaScriptCore. It does **not** prove, from the export table, that engine sends data to `ingest.datax.vendor.com`; that endpoint is directly evidenced in the crash handler, not engine. Telescope's product-specific behavior begins at `CreateTelescopeInstance`, and resolving that behavior would require a separate call-site/data-flow pass.
 
 ---
 
 ## 7. Broker pipe: static server and framing
 
-The broker contains the literal pipe name `\\.\pipe\COD.Broker.v1`. LLVM disassembly independently confirms that a small wrapper at `0x14000C630` loads this exact string and jumps into the pipe-server function at `0x14000C3F0`.
+The broker contains the literal pipe name `\\.\pipe\GAME.Broker.v1`. LLVM disassembly independently confirms that a small wrapper at `0x14000C630` loads this exact string and jumps into the pipe-server function at `0x14000C3F0`.
 
 ### 7.1 Server setup
 
@@ -239,7 +239,7 @@ The descriptor grants full access to Local System and built-in Administrators, a
 - Writes a `0x14`-byte response header followed by a bounded payload.
 - Flushes, disconnects, closes, and frees both buffers on termination.
 
-The static evidence also links handlers to the Microsoft Platform Crypto Provider and `ActivisionAIK` NCrypt properties, including `PCP_TPM12_IDACTIVATION` and `PCP_TPM12_IDBINDING`. This supports the broker's role as an AIK/TPM service boundary.
+The static evidence also links handlers to the Microsoft Platform Crypto Provider and `VendorAIK` NCrypt properties, including `PCP_TPM12_IDACTIVATION` and `PCP_TPM12_IDBINDING`. This supports the broker's role as an AIK/TPM service boundary.
 
 No static imports/call sites were found for `ImpersonateNamedPipeClient`, `GetNamedPipeClientProcessId`, or `TransactNamedPipe` in this service. No claim is made here about runtime peer identity, live message contents, or traffic frequency.
 
@@ -255,8 +255,8 @@ The following distinctions are now authoritative:
    PE-parser/CI functions are not imported, and the actual CI pair is reached.
    Document 07 contains the corrected exact names and counts.
 4. `MmGetSystemRoutineAddress` is imported, but there is no direct caller or plaintext target-name list. “Resolves many functions dynamically” was unsupported.
-5. Telescope is conclusively a WebCore/WTF/JavaScriptCore runtime. A direct telescope-to-datax path was not established.
-6. The concrete readiness/firmware/TPM logic is proved in extracted `SecureAttestation.dll` and its managed caller. It should not be attributed to Randgrid merely because Randgrid imports similarly named APIs.
+5. Telescope is conclusively a WebCore/WTF/JavaScriptCore runtime. A direct engine-to-datax path was not established.
+6. The concrete readiness/firmware/TPM logic is proved in extracted `SecureAttestation.dll` and its managed caller. It should not be attributed to Generic0 merely because Generic0 imports similarly named APIs.
 7. `KeExpandKernelStackAndCalloutEx` expands kernel stack for a kernel callout; its import is not evidence of a user-mode callout. `KeSaveExtendedProcessorState` likewise does not prove thread-register snapshotting for anti-debug logic.
 
 ---
@@ -265,21 +265,21 @@ The following distinctions are now authoritative:
 
 The `analysis/...` paths in this table identify the complete local evidence set.
 Bulk decompiler output, extracted assemblies, and Ghidra databases are deliberately
-not committed to the public repository. The compact public Randgrid evidence is
+not committed to the public repository. The compact public Generic0 evidence is
 under `../evidence/`.
 
 | Artifact | Purpose |
 |---|---|
-| `analysis/randgrid-ghidra-evidence.md` | Randgrid entry, selected import xrefs, call graph, and decompilations |
-| `analysis/randgrid-dynamic-name-candidates.json` | Complete import-vs-string comparison for dynamic routine-name candidates |
-| `analysis/randgrid-deep-xrefs.json` | Independent complete IAT/stub/unwind call census |
-| `analysis/randgrid-deep-xrefs.md` | Generated focused summary of the call census |
+| `analysis/generic0-ghidra-evidence.md` | Generic0 entry, selected import xrefs, call graph, and decompilations |
+| `analysis/generic0-dynamic-name-candidates.json` | Complete import-vs-string comparison for dynamic routine-name candidates |
+| `analysis/generic0-deep-xrefs.json` | Independent complete IAT/stub/unwind call census |
+| `analysis/generic0-deep-xrefs.md` | Generated focused summary of the call census |
 | `analysis/attestation-wizard-bundle/` | Extracted .NET single-file contents |
 | `analysis/attestation-wizard-decompiled/` | ILSpy project for the managed wizard |
 | `analysis/secure-attestation-native-evidence.md` | Native readiness export/helper decompilations and string xrefs |
-| `analysis/telescope-export-analysis.json` | Every export, demangled symbol, namespace classification, fingerprints, and version comparison |
+| `analysis/engine-export-analysis.json` | Every export, demangled symbol, namespace classification, fingerprints, and version comparison |
 | `analysis/broker-pipe-static-evidence.md` | Pipe APIs, strings, call graph, and decompilations |
-| `analysis/ghidra-project/` | Persisted Randgrid Ghidra project |
+| `analysis/ghidra-project/` | Persisted Generic0 Ghidra project |
 | `analysis/ghidra-native-project/` | Persisted SecureAttestation Ghidra project |
 | `analysis/ghidra-broker-project/` | Persisted broker Ghidra project |
 
@@ -292,10 +292,10 @@ The raw evidence is intentionally preserved. The conclusions above distinguish d
 ```powershell
 # From the public repository root; the proprietary input remains outside Git.
 python -m pip install -r .\requirements.txt
-python .\scripts\randgrid_deep_xrefs.py `
-  --target 'X:\path\to\Randgrid.sys' `
-  --json .\evidence\randgrid-deep-xrefs.json `
-  --markdown .\evidence\randgrid-deep-xrefs.md
+python .\scripts\generic0_deep_xrefs.py `
+  --target 'X:\path\to\Generic0.sys' `
+  --json .\evidence\generic0-deep-xrefs.json `
+  --markdown .\evidence\generic0-deep-xrefs.md
 ```
 
 The full local analysis additionally used ILSpy and project-local Ghidra against

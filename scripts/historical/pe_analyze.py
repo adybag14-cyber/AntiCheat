@@ -1,4 +1,4 @@
-"""PE structure + disassembly analyzer for RICOCHET binaries.
+"""PE structure + disassembly analyzer for GENERIC0 binaries.
 
 For each target: machine, subsystem, entry point, sections, imports, exports,
 Authenticode signature, version info, and a disassembly of the entry point
@@ -9,18 +9,18 @@ import pefile
 from pefile import PE
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_MODE_32
 
-GAME = r"D:\SteamLibrary\steamapps\common\Call of Duty HQ"
-BROKER = r"C:\ProgramData\Activision\Call of Duty"
+GAME = r"D:\SteamLibrary\steamapps\common\Sample Game HQ"
+BROKER = r"C:\ProgramData\Vendor\Sample Game"
 
 TARGETS = [
     ("bootstrapper.exe",      os.path.join(GAME, "bootstrapper.exe")),
-    ("cod.exe",               os.path.join(GAME, "cod.exe")),
-    ("CODBrokerService.exe",  os.path.join(BROKER, "CODBrokerService.exe")),
-    ("codCrashHandler.exe",   os.path.join(BROKER, "codCrashHandler.exe")),
-    ("CODSecureAttestationWizard.exe", os.path.join(GAME, "CODSecureAttestationWizard.exe")),
-    ("Randgrid.sys",          os.path.join(GAME, "Randgrid.sys")),
-    ("telescope25.dll",       os.path.join(GAME, "telescope25.dll")),
-    ("telescope24.dll",       os.path.join(GAME, "telescope24.dll")),
+    ("game.exe",               os.path.join(GAME, "game.exe")),
+    ("GameBrokerService.exe",  os.path.join(BROKER, "GameBrokerService.exe")),
+    ("gameCrashHandler.exe",   os.path.join(BROKER, "gameCrashHandler.exe")),
+    ("GameSecureAttestationWizard.exe", os.path.join(GAME, "GameSecureAttestationWizard.exe")),
+    ("Generic0.sys",          os.path.join(GAME, "Generic0.sys")),
+    ("engine25.dll",       os.path.join(GAME, "engine25.dll")),
+    ("engine24.dll",       os.path.join(GAME, "engine24.dll")),
 ]
 
 def fmt_size(n):

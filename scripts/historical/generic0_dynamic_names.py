@@ -1,4 +1,4 @@
-"""Compare Randgrid kernel-looking strings with its static imports.
+"""Compare Generic0 kernel-looking strings with its static imports.
 
 This is a conservative static check for names that could be passed to
 MmGetSystemRoutineAddress. It does not claim a string is used unless a code
@@ -16,8 +16,8 @@ from pathlib import Path
 import pefile
 
 
-TARGET = Path(r"D:\SteamLibrary\steamapps\common\Call of Duty HQ\Randgrid.sys")
-OUTPUT = Path(__file__).resolve().parent / "analysis" / "randgrid-dynamic-name-candidates.json"
+TARGET = Path(r"D:\SteamLibrary\steamapps\common\Sample Game HQ\Generic0.sys")
+OUTPUT = Path(__file__).resolve().parent / "analysis" / "generic0-dynamic-name-candidates.json"
 TOKEN = re.compile(
     r"\b(?:Zw|Nt|Mm|Ob|Ps|Ke|Ex|Rtl|Io|Se|Cm|FsRtl|Flt)[A-Z][A-Za-z0-9_]{4,127}\b"
 )

@@ -1,4 +1,4 @@
-# Randgrid.sys — deep PE/IAT/unwind evidence
+# Generic0.sys — deep PE/IAT/unwind evidence
 
 - SHA-256: `4150290a810ebebe9f9e6b5bd32c60299f9f34c3d2b6f02b89590ed49a6b895e`
 - Size: `13130616` bytes
@@ -253,18 +253,18 @@ IAT jump stubs are excluded: a stub's existence is not evidence that a higher-le
 - `BCryptFinishHash`: `0x1404375D7` calls stub `0x140AB8D1D` (`call 0x140ab8d1d`), RVA 0x4375D4–0x4375D9
 - `BCryptDestroyHash`: `0x140428C7E` calls stub `0x140AB8D23` (`call 0x140ab8d23`), RVA 0x428C7B–0x428C80
 
-## Located Randgrid strings and static xrefs
+## Located Generic0 strings and static xrefs
 
 - `ECDSA_P256` (utf16le) at RVA `0xAB9270` in `.text`
 - `ECCPUBLICBLOB` (utf16le) at RVA `0xAB9290` in `.text`
 - `SHA256` (utf16le) at RVA `0xAB92B0` in `.text`
 - `HashDigestLength` (utf16le) at RVA `0xAB92E0` in `.text`
-- `\DosDevices\Randgrid` (utf16le) at RVA `0xAB9310` in `.text`
-- `\Device\Randgrid` (utf16le) at RVA `0xAB9340` in `.text`
-- `Randgrid.pdb` (ascii) at RVA `0xABCB18` in `.rdata`
-- `Randgrid Driver` (utf16le) at RVA `0xC67110` in `.rsrc`
-- `Randgrid Driver` (utf16le) at RVA `0xC67200` in `.rsrc`
-- `Randgrid Driver` (utf16le) at RVA `0xC67320` in `.rsrc`
+- `\DosDevices\Generic0` (utf16le) at RVA `0xAB9310` in `.text`
+- `\Device\Generic0` (utf16le) at RVA `0xAB9340` in `.text`
+- `Generic0.pdb` (ascii) at RVA `0xABCB18` in `.rdata`
+- `Generic0 Driver` (utf16le) at RVA `0xC67110` in `.rsrc`
+- `Generic0 Driver` (utf16le) at RVA `0xC67200` in `.rsrc`
+- `Generic0 Driver` (utf16le) at RVA `0xC67320` in `.rsrc`
 
 No section-wide linear RIP-relative code reference to these exact string starts was recovered.
 

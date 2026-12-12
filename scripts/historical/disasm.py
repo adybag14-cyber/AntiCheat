@@ -1,7 +1,7 @@
-"""Disassemble entry points + key functions of RICOCHET binaries.
+"""Disassemble entry points + key functions of GENERIC0 binaries.
 
 - Entry point of every target (first N instructions)
-- Randgrid.sys: locate DriverEntry (scan for the function that references
+- Generic0.sys: locate DriverEntry (scan for the function that references
   the service name / calls ObRegisterCallbacks) and disassemble it
 - String extraction: URLs, registry paths, service names, GUIDs, file paths
 """
@@ -10,18 +10,18 @@ import pefile
 from pefile import PE
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 
-GAME = r"D:\SteamLibrary\steamapps\common\Call of Duty HQ"
-BROKER = r"C:\ProgramData\Activision\Call of Duty"
+GAME = r"D:\SteamLibrary\steamapps\common\Sample Game HQ"
+BROKER = r"C:\ProgramData\Vendor\Sample Game"
 OUT = os.path.dirname(os.path.abspath(__file__))
 
 TARGETS = [
     ("bootstrapper.exe",      os.path.join(GAME, "bootstrapper.exe")),
-    ("cod.exe",               os.path.join(GAME, "cod.exe")),
-    ("CODBrokerService.exe",  os.path.join(BROKER, "CODBrokerService.exe")),
-    ("codCrashHandler.exe",   os.path.join(BROKER, "codCrashHandler.exe")),
-    ("CODSecureAttestationWizard.exe", os.path.join(GAME, "CODSecureAttestationWizard.exe")),
-    ("Randgrid.sys",          os.path.join(GAME, "Randgrid.sys")),
-    ("telescope25.dll",       os.path.join(GAME, "telescope25.dll")),
+    ("game.exe",               os.path.join(GAME, "game.exe")),
+    ("GameBrokerService.exe",  os.path.join(BROKER, "GameBrokerService.exe")),
+    ("gameCrashHandler.exe",   os.path.join(BROKER, "gameCrashHandler.exe")),
+    ("GameSecureAttestationWizard.exe", os.path.join(GAME, "GameSecureAttestationWizard.exe")),
+    ("Generic0.sys",          os.path.join(GAME, "Generic0.sys")),
+    ("engine25.dll",       os.path.join(GAME, "engine25.dll")),
 ]
 
 def rva_to_off(pe, rva):
@@ -82,10 +82,10 @@ def interesting_strings(strings):
     pats = {
         "url": re.compile(r"https?://[^\s\"'<>]+", re.I),
         "registry": re.compile(r"^(HKLM|HKCU|HKEY_[A-Z_]+)[\\\/].+", re.I),
-        "service": re.compile(r"atvi-|randgrid|ricochet|COD\.|broker", re.I),
+        "service": re.compile(r"gen0-|generic0|generic0|GAME\.|broker", re.I),
         "guid": re.compile(r"^\{?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}?$", re.I),
         "path": re.compile(r"^[A-Z]:\\.+"),
-        "endpoint": re.compile(r"(activision|call of duty|callofduty|akamai|azure|telemetry|attest|ricochet|randgrid|broker|crash|upload|ingest|endpoint|api\.)", re.I),
+        "endpoint": re.compile(r"(vendor|sample game|callofduty|akamai|azure|telemetry|attest|generic0|generic0|broker|crash|upload|ingest|endpoint|api\.)", re.I),
     }
     out = {k: [] for k in pats}
     for s in strings:
@@ -114,8 +114,8 @@ def main():
             data = data[:8*1024*1024]
         strs = extract_strings(data)
         r["strings"] = interesting_strings(strs)
-        # for Randgrid, also disassemble the start of .text
-        if name == "Randgrid.sys":
+        # for Generic0, also disassemble the start of .text
+        if name == "Generic0.sys":
             text = pe.sections[0]
             r["text_start_disasm"] = disasm_at(pe, text.VirtualAddress, 60)
         report[name] = r

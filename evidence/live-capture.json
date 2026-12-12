@@ -9,13 +9,13 @@
   "tier0_observe": {
     "processes": [
       {
-        "Name": "CODBrokerService.exe",
+        "Name": "GameBrokerService.exe",
         "ProcessId": 54312,
         "ParentProcessId": 1672,
         "CommandLine": null
       },
       {
-        "Name": "codCrashHandler.exe",
+        "Name": "gameCrashHandler.exe",
         "ProcessId": 49344,
         "ParentProcessId": 54312,
         "CommandLine": null
@@ -24,61 +24,61 @@
         "Name": "bootstrapper.exe",
         "ProcessId": 51940,
         "ParentProcessId": 17400,
-        "CommandLine": "\"D:\\SteamLibrary\\steamapps\\common\\Call of Duty HQ\\bootstrapper.exe\" cod.exe"
+        "CommandLine": "\"D:\\SteamLibrary\\steamapps\\common\\Sample Game HQ\\bootstrapper.exe\" game.exe"
       },
       {
         "Name": "bootstrapperCrashHandler.exe",
         "ProcessId": 54564,
         "ParentProcessId": 51940,
-        "CommandLine": "D:\\\\SteamLibrary\\steamapps\\common\\Call of Duty HQ\\\\bootstrappercrashhandler.exe --project \"bootstrapper\" --engine_pid 51940 --engine_build \"public_ship\" --engine_exec_name \"bootstrapper.exe\" --engine_changelist 1 --exception_info_addr 140700925348656 --shared_mutex_name \"namedMutex-20260828-113335945\" --folder_crashreport \"C:\\Users\\adyba\\AppData\\Local\\Activision\\bootstrapper\\crash_reports\" --folder_temp \"C:\\Users\\adyba\\AppData\\Local\\Temp\\\\Activision\\bootstrapper\\20260828-113335945\" --fullpath_datafile \"C:\\Users\\adyba\\AppData\\Local\\Temp\\\\Activision\\bootstrapper\\20260828-113335945\\datafile.json\" --fullpath_bnet_launcher \"D:\\\\SteamLibrary\\steamapps\\common\\Call of Duty HQ\\\\\" --used_version_lib \"0.24.1\" --used_version_app \"0.21.4\" --time_code \"20260828-113335945\" --throttle_dev 1.000000 --throttle_prod 0.020000 --titleid_dev 6031 --titleid_prod 6031 --first_party \"steam\" --first_party_project \"iw9\" --opt-allow_crash_upload --opt-allow_dump_generation --opt-packaged_build"
+        "CommandLine": "D:\\\\SteamLibrary\\steamapps\\common\\Sample Game HQ\\\\bootstrappercrashhandler.exe --project \"bootstrapper\" --engine_pid 51940 --engine_build \"public_ship\" --engine_exec_name \"bootstrapper.exe\" --engine_changelist 1 --exception_info_addr 140700925348656 --shared_mutex_name \"namedMutex-20260828-113335945\" --folder_crashreport \"C:\\Users\\adyba\\AppData\\Local\\Vendor\\bootstrapper\\crash_reports\" --folder_temp \"C:\\Users\\adyba\\AppData\\Local\\Temp\\\\Vendor\\bootstrapper\\20260828-113335945\" --fullpath_datafile \"C:\\Users\\adyba\\AppData\\Local\\Temp\\\\Vendor\\bootstrapper\\20260828-113335945\\datafile.json\" --fullpath_bnet_launcher \"D:\\\\SteamLibrary\\steamapps\\common\\Sample Game HQ\\\\\" --used_version_lib \"0.24.1\" --used_version_app \"0.21.4\" --time_code \"20260828-113335945\" --throttle_dev 1.000000 --throttle_prod 0.020000 --titleid_dev 6031 --titleid_prod 6031 --first_party \"steam\" --first_party_project \"iw9\" --opt-allow_crash_upload --opt-allow_dump_generation --opt-packaged_build"
       },
       {
-        "Name": "cod.exe",
+        "Name": "game.exe",
         "ProcessId": 44880,
         "ParentProcessId": 37200,
-        "CommandLine": "\"cod.exe\" hdeyguxs3zaumvlgvybm2vyc"
+        "CommandLine": "\"game.exe\" hdeyguxs3zaumvlgvybm2vyc"
       },
       {
-        "Name": "codCrashHandler.exe",
+        "Name": "gameCrashHandler.exe",
         "ProcessId": 30336,
         "ParentProcessId": 44880,
-        "CommandLine": "D:\\\\SteamLibrary\\steamapps\\common\\Call of Duty HQ\\\\codCrashHandler.exe hdeyguxs3zaumvlgvybm2vyc --project \"cod\" --project_description_wide \"Call of Duty\ufffd\" --engine_pid 44880 --engine_build \"public_ship\" --engine_exec_name \"cod.exe\" --engine_changelist 28419153 --engine_depot \"sat\" --engine_branch \"etu\" --engine_version \"2.1.0\" --exception_info_addr 140701793171504 --shared_mutex_name \"namedMutex-20260828-160356043\" --folder_crashreport \"C:\\Users\\adyba\\AppData\\Local\\Activision\\Call of Duty\\crash_reports\" --folder_temp \"C:\\Users\\adyba\\AppData\\Local\\Temp\\\\Activision\\Call of Duty\\20260828-160356043\" --fullpath_datafile \"C:\\Users\\adyba\\AppData\\Local\\Temp\\\\Activision\\Call of Duty\\20260828-160356043\\datafile.json\" --fullpath_bnet_launcher \"\" --time_code \"20260828-160356043\" --throttle_dev 1.000000 --throttle_dev_fb 1.000000 --throttle_prod 0.020000 --throttle_prod_fb 0.020000 --titleid_dev 7420 --titleid_prod 7400 --first_party \"steam\" --first_party_project \"cod\" --opt-allow_crash_upload --opt-allow_dump_generation --opt-allow_runtime_dump_generation --opt-allow_popup_display --opt-packaged_build --opt-enable_save_dlog_events_feature --opt-allow_popup_display_post_preload"
+        "CommandLine": "D:\\\\SteamLibrary\\steamapps\\common\\Sample Game HQ\\\\gameCrashHandler.exe hdeyguxs3zaumvlgvybm2vyc --project \"game\" --project_description_wide \"Sample Game\ufffd\" --engine_pid 44880 --engine_build \"public_ship\" --engine_exec_name \"game.exe\" --engine_changelist 28419153 --engine_depot \"sat\" --engine_branch \"etu\" --engine_version \"2.1.0\" --exception_info_addr 140701793171504 --shared_mutex_name \"namedMutex-20260828-160356043\" --folder_crashreport \"C:\\Users\\adyba\\AppData\\Local\\Vendor\\Sample Game\\crash_reports\" --folder_temp \"C:\\Users\\adyba\\AppData\\Local\\Temp\\\\Vendor\\Sample Game\\20260828-160356043\" --fullpath_datafile \"C:\\Users\\adyba\\AppData\\Local\\Temp\\\\Vendor\\Sample Game\\20260828-160356043\\datafile.json\" --fullpath_bnet_launcher \"\" --time_code \"20260828-160356043\" --throttle_dev 1.000000 --throttle_dev_fb 1.000000 --throttle_prod 0.020000 --throttle_prod_fb 0.020000 --titleid_dev 7420 --titleid_prod 7400 --first_party \"steam\" --first_party_project \"game\" --opt-allow_crash_upload --opt-allow_dump_generation --opt-allow_runtime_dump_generation --opt-allow_popup_display --opt-packaged_build --opt-enable_save_dlog_events_feature --opt-allow_popup_display_post_preload"
       }
     ],
     "services": [],
     "drivers": [
       {
-        "Name": "atvi-randgrid",
+        "Name": "gen0-generic0",
         "State": "Stopped",
         "StartMode": "Manual",
-        "PathName": "\\??\\C:\\ProgramData\\Battle.net_components\\randgridauks\\randgrid.sys"
+        "PathName": "\\??\\C:\\ProgramData\\Battle.net_components\\generic0auks\\generic0.sys"
       },
       {
-        "Name": "atvi-randgrid_msstore",
+        "Name": "gen0-generic0_msstore",
         "State": "Stopped",
         "StartMode": "Manual",
-        "PathName": "\\??\\C:\\XboxGames\\Call of Duty\\Content\\Randgrid.sys"
+        "PathName": "\\??\\C:\\XboxGames\\Sample Game\\Content\\Generic0.sys"
       },
       {
-        "Name": "atvi-randgrid_sr",
+        "Name": "gen0-generic0_sr",
         "State": "Running",
         "StartMode": "Manual",
-        "PathName": "\\??\\D:\\SteamLibrary\\steamapps\\common\\Call of Duty HQ\\randgrid.sys"
+        "PathName": "\\??\\D:\\SteamLibrary\\steamapps\\common\\Sample Game HQ\\generic0.sys"
       }
     ],
     "devices": [
       {
-        "name": "\\\\.\\Randgrid",
+        "name": "\\\\.\\Generic0",
         "opened": false,
         "error": "5 (Access is denied.)"
       },
       {
-        "name": "\\\\.\\Global\\Randgrid",
+        "name": "\\\\.\\Global\\Generic0",
         "opened": false,
         "error": "5 (Access is denied.)"
       },
       {
-        "name": "\\\\.\\GLOBALROOT\\Device\\Randgrid",
+        "name": "\\\\.\\GLOBALROOT\\Device\\Generic0",
         "opened": false,
         "error": "5 (Access is denied.)"
       }
@@ -101,7 +101,7 @@
       "codex-browser-use-ba978f30-20fc-41b8-a5e8-2d99094d0fcc",
       "codex-browser-use-007d1f7a-6aea-421f-a886-fd9277006f1a",
       "codex-browser-use-5ab3f42e-d005-4046-a6b8-bae69baee7ee",
-      "COD.Broker.v1"
+      "GAME.Broker.v1"
     ]
   },
   "tier1_probe": {

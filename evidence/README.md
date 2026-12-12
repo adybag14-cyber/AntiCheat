@@ -1,7 +1,7 @@
 # Evidence artifacts
 
-`randgrid-deep-xrefs.json` and its Markdown rendering are deterministic outputs
-of `scripts/randgrid_deep_xrefs.py` for the driver identified by SHA-256
+`generic0-deep-xrefs.json` and its Markdown rendering are deterministic outputs
+of `scripts/generic0_deep_xrefs.py` for the driver identified by SHA-256
 `4150290A810EBEBE9F9E6B5BD32C60299F9F34C3D2B6F02B89590ED49A6B895E`.
 
 They contain no embedded driver image and no decompiled function bodies. The JSON

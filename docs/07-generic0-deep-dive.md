@@ -1,4 +1,4 @@
-# Randgrid.sys — Active Call Surface, Callbacks, and Protection Deep Dive
+# Generic0.sys — Active Call Surface, Callbacks, and Protection Deep Dive
 
 **Date:** 2026-08-28
 
@@ -22,13 +22,13 @@ real ones. This pass separates four different things that must not be conflated:
 
 The corrected high-confidence picture is:
 
-- Randgrid imports 689 functions, but only 61 imported functions have an exact
+- Generic0 imports 689 functions, but only 61 imported functions have an exact
   decoded static call through either supported call form.
 - It registers one process-create callback and one thread-create callback at
   identified thunk addresses.
 - It registers one object-manager callback configuration, but the protected
   pre/post callback addresses and their access-mask policy remain unresolved.
-- It creates a device and symbolic link and contains matching Randgrid device
+- It creates a device and symbolic link and contains matching Generic0 device
   names, although the protected flow prevents a direct string-to-call xref.
 - It directly calls process/thread inspection APIs, virtual-memory queries,
   file-object Code Integrity validation, and two process-termination sites.
@@ -40,14 +40,14 @@ The corrected high-confidence picture is:
 - The binary does **not** import the `RtlImage*` or `CiCheckSignatureMandatory`
   APIs claimed by the earlier report.
 
-This report supersedes the Randgrid conclusions in documents 05 and 06 wherever
+This report supersedes the Generic0 conclusions in documents 05 and 06 wherever
 they conflict.
 
 ---
 
 ## 2. Evidence hierarchy and validation
 
-The primary machine-generated artifact is `analysis/randgrid-deep-xrefs.json`.
+The primary machine-generated artifact is `analysis/generic0-deep-xrefs.json`.
 It combines:
 
 - PE import slots from `pefile`;
@@ -73,7 +73,7 @@ itself proves none of those things.
 
 ### 3.1 PE layout
 
-Randgrid contains three executable regions:
+Generic0 contains three executable regions:
 
 - primary `.text`: RVA `0x1000`, virtual size `0xAB8400`;
 - `INIT`: RVA `0xC61000`, virtual size `0x5C00`;
@@ -230,8 +230,8 @@ Exact calls exist for:
 | `IoDeleteSymbolicLink` | 2 |
 | `IofCompleteRequest` | 1 |
 
-The driver contains UTF-16 strings `\Device\Randgrid` at RVA `0xAB9340` and
-`\DosDevices\Randgrid` at RVA `0xAB9310`. The section-wide linear pass did not
+The driver contains UTF-16 strings `\Device\Generic0` at RVA `0xAB9340` and
+`\DosDevices\Generic0` at RVA `0xAB9310`. The section-wide linear pass did not
 recover a direct RIP-relative xref from these exact string starts to the create
 calls; the protected dispatcher may construct or reference their descriptors
 indirectly. The presence of both lifecycle calls and matching names is strong
@@ -250,7 +250,7 @@ The actual imports are:
 
 The previously reported `CiCheckSignatureMandatory` and
 `CiGetCertificateStoreOptions` are not imported by this binary. The direct calls
-do prove that Randgrid submits file objects to Windows Code Integrity and frees
+do prove that Generic0 submits file objects to Windows Code Integrity and frees
 the resulting policy structures. They do not identify every file being checked
 or the policy consequence of a particular result.
 
@@ -336,7 +336,7 @@ supported by the recovered call surface.
   are not imported.
 
 Concrete TPM/Secure Boot/UEFI readiness behavior remains proved in the separate
-user-mode `SecureAttestation.dll`, not in a recovered Randgrid call path.
+user-mode `SecureAttestation.dll`, not in a recovered Generic0 call path.
 
 ### 9.3 Debugger and HAL
 
@@ -376,27 +376,27 @@ for this report.
 
 Published artifacts:
 
-- `scripts/randgrid_deep_xrefs.py` — deterministic PE/IAT/stub/unwind analyzer;
-- `tests/test_randgrid_deep_xrefs.py` — helper and evidence-contract tests;
-- `evidence/randgrid-deep-xrefs.json` — complete structured result;
-- `evidence/randgrid-deep-xrefs.md` — generated human-readable call census.
+- `scripts/generic0_deep_xrefs.py` — deterministic PE/IAT/stub/unwind analyzer;
+- `tests/test_generic0_deep_xrefs.py` — helper and evidence-contract tests;
+- `evidence/generic0-deep-xrefs.json` — complete structured result;
+- `evidence/generic0-deep-xrefs.md` — generated human-readable call census.
 
 The following corroborating artifacts are retained in the private local research
 workspace and deliberately excluded from Git because they contain bulk Ghidra
 decompilation output:
 
-- `analysis/randgrid-callback-device-evidence.md` — Ghidra callback/device pass;
-- `analysis/randgrid-notify-callback-evidence.md` — callback registration and
+- `analysis/generic0-callback-device-evidence.md` — Ghidra callback/device pass;
+- `analysis/generic0-notify-callback-evidence.md` — callback registration and
   first-level callback bodies;
-- `analysis/randgrid-notify-callback-deep-evidence.md` — thread callback follow-up;
-- `analysis/randgrid-thread-callback-flow.md` — system-thread handle and start-address path;
-- `analysis/randgrid-cng-evidence.md` — CNG import callers;
-- `analysis/randgrid-process-ci-evidence.md` — process and CI callers.
+- `analysis/generic0-notify-callback-deep-evidence.md` — thread callback follow-up;
+- `analysis/generic0-thread-callback-flow.md` — system-thread handle and start-address path;
+- `analysis/generic0-cng-evidence.md` — CNG import callers;
+- `analysis/generic0-process-ci-evidence.md` — process and CI callers.
 
 ```powershell
 # From the research repository; the proprietary driver remains outside Git.
 python -m pip install -r requirements.txt
-python .\scripts\randgrid_deep_xrefs.py --target 'X:\path\to\Randgrid.sys'
+python .\scripts\generic0_deep_xrefs.py --target 'X:\path\to\Generic0.sys'
 python -m unittest discover -s .\tests -p 'test_*.py' -v
 ```
 

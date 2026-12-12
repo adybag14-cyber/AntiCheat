@@ -1,20 +1,20 @@
-"""Focused pass: proper Authenticode check + Randgrid ntoskrnl imports + full strings."""
+"""Focused pass: proper Authenticode check + Generic0 ntoskrnl imports + full strings."""
 import os, re, json
 import pefile
 from pefile import PE
 
-GAME = r"D:\SteamLibrary\steamapps\common\Call of Duty HQ"
-BROKER = r"C:\ProgramData\Activision\Call of Duty"
+GAME = r"D:\SteamLibrary\steamapps\common\Sample Game HQ"
+BROKER = r"C:\ProgramData\Vendor\Sample Game"
 OUT = os.path.dirname(os.path.abspath(__file__))
 
 TARGETS = {
     "bootstrapper.exe": os.path.join(GAME, "bootstrapper.exe"),
-    "cod.exe": os.path.join(GAME, "cod.exe"),
-    "CODBrokerService.exe": os.path.join(BROKER, "CODBrokerService.exe"),
-    "codCrashHandler.exe": os.path.join(BROKER, "codCrashHandler.exe"),
-    "CODSecureAttestationWizard.exe": os.path.join(GAME, "CODSecureAttestationWizard.exe"),
-    "Randgrid.sys": os.path.join(GAME, "Randgrid.sys"),
-    "telescope25.dll": os.path.join(GAME, "telescope25.dll"),
+    "game.exe": os.path.join(GAME, "game.exe"),
+    "GameBrokerService.exe": os.path.join(BROKER, "GameBrokerService.exe"),
+    "gameCrashHandler.exe": os.path.join(BROKER, "gameCrashHandler.exe"),
+    "GameSecureAttestationWizard.exe": os.path.join(GAME, "GameSecureAttestationWizard.exe"),
+    "Generic0.sys": os.path.join(GAME, "Generic0.sys"),
+    "engine25.dll": os.path.join(GAME, "engine25.dll"),
 }
 
 def sig_info(path):
@@ -46,7 +46,7 @@ def sig_info(path):
     except Exception as e:
         return {"signed": None, "note": str(e)}
 
-def randgrid_imports(path):
+def generic0_imports(path):
     pe = PE(path)
     pe.parse_data_directories()
     res = {}
@@ -71,11 +71,11 @@ def main():
             report[name] = {"sig": {"signed": None, "note": "not found"}}
             continue
         report[name] = {"sig": sig_info(path)}
-    # Randgrid deep dive
-    rg = TARGETS["Randgrid.sys"]
+    # Generic0 deep dive
+    rg = TARGETS["Generic0.sys"]
     pe = PE(rg)
     pe.parse_data_directories()
-    imps = randgrid_imports(rg)
+    imps = generic0_imports(rg)
     nt = imps.get("ntoskrnl.exe", [])
     # interesting anti-cheat / kernel primitives
     interesting = [s for s in nt if re.search(
@@ -102,20 +102,20 @@ def main():
         r"ExAllocateFromLookasideList|ExFreeToLookasideList|ExAllocateFromLookaside|"
         r"ExFreeToLookaside|ExAllocateFromLookasideList|ExFreeToLookasideList",
         s, re.I)]
-    report["Randgrid.sys"]["ntoskrnl_total"] = len(nt)
-    report["Randgrid.sys"]["ntoskrnl_interesting"] = sorted(set(interesting))
-    report["Randgrid.sys"]["ntoskrnl_all"] = sorted(nt)
-    report["Randgrid.sys"]["other_imports"] = {k: v for k, v in imps.items() if k != "ntoskrnl.exe"}
+    report["Generic0.sys"]["ntoskrnl_total"] = len(nt)
+    report["Generic0.sys"]["ntoskrnl_interesting"] = sorted(set(interesting))
+    report["Generic0.sys"]["ntoskrnl_all"] = sorted(nt)
+    report["Generic0.sys"]["other_imports"] = {k: v for k, v in imps.items() if k != "ntoskrnl.exe"}
     # full strings
     data = pe.__data__
     strs = all_strings(data)
     pats = {
         "url": re.compile(r"https?://[^\s\"'<>]+", re.I),
         "registry": re.compile(r"^(HKLM|HKCU|HKEY_[A-Z_]+)[\\\/].+", re.I),
-        "service": re.compile(r"atvi-|randgrid|ricochet|COD\.|broker|telescope|wizard|attest", re.I),
+        "service": re.compile(r"gen0-|generic0|generic0|GAME\.|broker|engine|wizard|attest", re.I),
         "guid": re.compile(r"^\{?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}?$", re.I),
         "path": re.compile(r"^[A-Z]:\\.+"),
-        "endpoint": re.compile(r"(activision|call of duty|callofduty|akamai|azure|telemetry|attest|ricochet|randgrid|broker|crash|upload|ingest|endpoint|api\.|\.dll|\.sys|\.exe)", re.I),
+        "endpoint": re.compile(r"(vendor|sample game|callofduty|akamai|azure|telemetry|attest|generic0|generic0|broker|crash|upload|ingest|endpoint|api\.|\.dll|\.sys|\.exe)", re.I),
     }
     out = {k: [] for k in pats}
     for s in strs:
@@ -123,7 +123,7 @@ def main():
             if p.search(s):
                 out[k].append(s)
                 break
-    report["Randgrid.sys"]["strings"] = out
+    report["Generic0.sys"]["strings"] = out
     with open(os.path.join(OUT, "deep_report.json"), "w") as f:
         json.dump(report, f, indent=2, default=str)
     # print
@@ -138,9 +138,9 @@ def main():
                 print(f"         valid: {c.get('valid_from')} -> {c.get('valid_to')}")
         else:
             print(f"  sig: {sig}")
-    rg = report["Randgrid.sys"]
+    rg = report["Generic0.sys"]
     print("="*70)
-    print("Randgrid ntoskrnl:", rg["ntoskrnl_total"], "imports")
+    print("Generic0 ntoskrnl:", rg["ntoskrnl_total"], "imports")
     print("  interesting:", len(rg["ntoskrnl_interesting"]))
     for s in rg["ntoskrnl_interesting"][:80]:
         print("   ", s)

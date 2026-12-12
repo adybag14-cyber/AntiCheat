@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import randgrid_deep_xrefs as analysis  # noqa: E402
+import generic0_deep_xrefs as analysis  # noqa: E402
 
 
 class RuntimeLookupTests(unittest.TestCase):
@@ -67,11 +67,11 @@ class SummaryTests(unittest.TestCase):
 class PublishedEvidenceContractTests(unittest.TestCase):
     def test_published_evidence_matches_the_analyzed_driver(self) -> None:
         candidates = (
-            ROOT / "evidence" / "randgrid-deep-xrefs.json",
-            ROOT / "analysis" / "randgrid-deep-xrefs.json",
+            ROOT / "evidence" / "generic0-deep-xrefs.json",
+            ROOT / "analysis" / "generic0-deep-xrefs.json",
         )
         evidence_path = next((path for path in candidates if path.is_file()), None)
-        self.assertIsNotNone(evidence_path, "generated Randgrid evidence is missing")
+        self.assertIsNotNone(evidence_path, "generated Generic0 evidence is missing")
         payload = json.loads(evidence_path.read_text(encoding="utf-8"))
         self.assertEqual(payload["schema_version"], 1)
         self.assertEqual(

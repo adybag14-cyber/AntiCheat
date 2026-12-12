@@ -1,4 +1,4 @@
-// Read-only Ghidra post-analysis evidence exporter for Randgrid.sys.
+// Read-only Ghidra post-analysis evidence exporter for Generic0.sys.
 // @category Analysis
 
 import java.io.File;
@@ -151,7 +151,7 @@ public class GhidraStaticEvidence extends GhidraScript {
         }
 
         try (PrintWriter writer = new PrintWriter(output, "UTF-8")) {
-            writer.println("# Randgrid.sys — Ghidra static evidence");
+            writer.println("# Generic0.sys — Ghidra static evidence");
             writer.println();
             writer.println("- Program: `" + currentProgram.getName() + "`");
             writer.println("- Image base: `" + currentProgram.getImageBase() + "`");

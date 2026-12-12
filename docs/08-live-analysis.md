@@ -1,10 +1,10 @@
-# RICOCHET Live Capture — Driver, Device, Broker, and Game Memory
+# GENERIC0 Live Capture — Driver, Device, Broker, and Game Memory
 
 **Date:** 2026-08-28
 
-**Input:** live Windows 11 host (`PRECISION5690`), Call of Duty HQ (Steam) running
+**Input:** live Windows 11 host (`PRECISION5690`), Sample Game HQ (Steam) running
 **Captured:** `2026-08-28T21:48:08Z` (see `evidence/live-capture.json`)
-**Scope:** live/dynamic observation of the running RICOCHET stack — the layer the
+**Scope:** live/dynamic observation of the running GENERIC0 stack — the layer the
 static reports (docs 05–07) deliberately excluded
 **Safety boundary:** capture ran at **tier 2** (observe + probe + memory-trap
 enumeration). No injection, no IOCTL writes, no driver load/unload, no game
@@ -20,27 +20,27 @@ what does it *hide*?"
 ## 1. Executive result
 
 A single non-admin user-mode process (`adyba`, no elevation) observed the live
-RICOCHET stack. The high-confidence live picture:
+GENERIC0 stack. The high-confidence live picture:
 
-- **Three Randgrid driver services** are registered on the host
-  (`atvi-randgrid`, `atvi-randgrid_msstore`, `atvi-randgrid_sr`). Only the
-  **Steam Retail** variant `atvi-randgrid_sr` is **Running**; the Battle.net and
+- **Three Generic0 driver services** are registered on the host
+  (`gen0-generic0`, `gen0-generic0_msstore`, `gen0-generic0_sr`). Only the
+  **Steam Retail** variant `gen0-generic0_sr` is **Running**; the Battle.net and
   MS Store variants are **Stopped**. This confirms the per-store driver
   selection the static report inferred from the service-name strings.
-- The driver's user-mode device **`\\.\Randgrid` exists but is Access-Denied**
+- The driver's user-mode device **`\\.\Generic0` exists but is Access-Denied**
   to a non-admin opener. The driver is live and its object-manager callback is
   actively filtering access — the protection the static report could only
   *infer* from the `ObRegisterCallbacks` import is now **observed**.
-- The broker IPC pipe **`\\.\pipe\COD.Broker.v1` is openable and peekable** by a
+- The broker IPC pipe **`\\.\pipe\GAME.Broker.v1` is openable and peekable** by a
   non-admin process (handle obtained, `PeekNamedPipe` succeeded, 0 bytes queued).
   The broker's user-mode surface is *less* protected than the kernel device.
-- The game **`cod.exe` (PID 44880) opens** with a user-mode handle, but its
+- The game **`game.exe` (PID 44880) opens** with a user-mode handle, but its
   **module list and memory-region list both enumerate to zero** from a non-admin
   context, and a direct token read of the process **access-violated**. The
   driver is stripping/limiting the access rights a non-admin opener receives —
   the game's address space is effectively **opaque** without elevation.
-- The **crash handler is attached to the game**: `codCrashHandler.exe`
-  (PID 30336) is a direct child of `cod.exe` (PID 44880), launched with the
+- The **crash handler is attached to the game**: `gameCrashHandler.exe`
+  (PID 30336) is a direct child of `game.exe` (PID 44880), launched with the
   engine's full build identity on its command line.
 
 The single most important live finding: **the same driver that the static
@@ -74,7 +74,7 @@ safe:
 
 - **tier 0 — observe:** process list, service states, device/pipe enumeration.
   Read-only; cannot fail the game.
-- **tier 1 — probe:** open the Randgrid device, open the broker pipe and peek,
+- **tier 1 — probe:** open the Generic0 device, open the broker pipe and peek,
   open the game and enumerate its modules + memory regions.
 - **tier 2 — trap:** enumerate the game's read/write regions and record their
   protection (the "memory trap" surface — where a hook or inline patch would
@@ -86,30 +86,30 @@ safe:
 
 ## 3. Live process and service topology (Observed)
 
-`evidence/live-capture.json → tier0_observe` records the live RICOCHET process
+`evidence/live-capture.json → tier0_observe` records the live GENERIC0 process
 set at capture time:
 
 | Process | PID | Parent PID | Role (from command line) |
 |---|---|---|---|
-| `CODBrokerService.exe` | 54312 | 1672 | Broker service (parent = services session) |
-| `codCrashHandler.exe` | 49344 | 54312 | Crash handler for the **broker** |
-| `bootstrapper.exe` | 51940 | 17400 | Launches `cod.exe` (arg `cod.exe`) |
+| `GameBrokerService.exe` | 54312 | 1672 | Broker service (parent = services session) |
+| `gameCrashHandler.exe` | 49344 | 54312 | Crash handler for the **broker** |
+| `bootstrapper.exe` | 51940 | 17400 | Launches `game.exe` (arg `game.exe`) |
 | `bootstrapperCrashHandler.exe` | 54564 | 51940 | Crash handler for the **bootstrapper** |
-| `cod.exe` | 44880 | 37200 | The game (engine `cod.exe`, build `public_ship`) |
-| `codCrashHandler.exe` | 30336 | **44880** | Crash handler for the **game** |
+| `game.exe` | 44880 | 37200 | The game (engine `game.exe`, build `public_ship`) |
+| `gameCrashHandler.exe` | 30336 | **44880** | Crash handler for the **game** |
 
 Two things are directly observed here:
 
-- **Every long-lived RICOCHET process has its own crash handler child.** The
+- **Every long-lived GENERIC0 process has its own crash handler child.** The
   broker, the bootstrapper, and the game each spawned a `*CrashHandler.exe`.
   The crash handler is not a single global service — it is **per-engine**,
   attached to the specific process it protects.
 - **The game's crash handler carries the engine's full build identity on its
   command line** (Observed, `tier0_observe.processes[5].CommandLine`):
-  `--engine_build "public_ship" --engine_exec_name "cod.exe"
+  `--engine_build "public_ship" --engine_exec_name "game.exe"
   --engine_changelist 28419153 --engine_depot "sat" --engine_branch "etu"
   --engine_version "2.1.0" --titleid_prod 7400 --first_party "steam"
-  --first_party_project "cod"`. This is the same `sat`/`etu` build identity the
+  --first_party_project "game"`. This is the same `sat`/`etu` build identity the
   static PDB-string pass recovered from the on-disk binaries, now seen **live**
   on the running process.
 
@@ -117,9 +117,9 @@ The driver service table (Observed, `tier0_observe.drivers`):
 
 | Service | State | StartMode | PathName |
 |---|---|---|---|
-| `atvi-randgrid` | Stopped | Manual | `C:\ProgramData\Battle.net_components\randgridauks\randgrid.sys` |
-| `atvi-randgrid_msstore` | Stopped | Manual | `C:\XboxGames\Call of Duty\Content\Randgrid.sys` |
-| `atvi-randgrid_sr` | **Running** | Manual | `D:\SteamLibrary\steamapps\common\Call of Duty HQ\randgrid.sys` |
+| `gen0-generic0` | Stopped | Manual | `C:\ProgramData\Battle.net_components\generic0auks\generic0.sys` |
+| `gen0-generic0_msstore` | Stopped | Manual | `C:\XboxGames\Sample Game\Content\Generic0.sys` |
+| `gen0-generic0_sr` | **Running** | Manual | `D:\SteamLibrary\steamapps\common\Sample Game HQ\generic0.sys` |
 
 **Recovered behavior:** the host has all three store variants of the driver
 registered, but only the one matching the active game store (Steam → `_sr`) is
@@ -138,11 +138,11 @@ names (Observed, `tier0_observe.devices` and `tier1_probe.device`):
 
 | Device name | Opened | Error |
 |---|---|---|
-| `\\.\Randgrid` | no | `5 (Access is denied.)` |
-| `\\.\Global\Randgrid` | no | `5 (Access is denied.)` |
-| `\\.\GLOBALROOT\Device\Randgrid` | no | `5 (Access is denied.)` |
+| `\\.\Generic0` | no | `5 (Access is denied.)` |
+| `\\.\Global\Generic0` | no | `5 (Access is denied.)` |
+| `\\.\GLOBALROOT\Device\Generic0` | no | `5 (Access is denied.)` |
 
-**Observed:** the primary device `\\.\Randgrid` **exists** (the open attempt
+**Observed:** the primary device `\\.\Generic0` **exists** (the open attempt
 reached the object and was *denied*, rather than failing with
 `FILE_NOT_FOUND`/`1234`), but a **non-admin** opener receives **Access Denied
 (error 5)**.
@@ -173,7 +173,7 @@ The broker service exposes a named pipe. The capture enumerated the live pipe
 set (Observed, `tier0_observe.pipes`) and probed the broker's (Observed,
 `tier1_probe.broker_pipe`):
 
-- **Observed:** the pipe **`\\.\pipe\COD.Broker.v1` is present** in the live
+- **Observed:** the pipe **`\\.\pipe\GAME.Broker.v1` is present** in the live
   pipe enumeration, alongside the broker's own helper pipes
   (`RuntimeIPCBrokerMultiInstanceDetector`, `runtimeipc_broker`).
 - **Observed:** a non-admin process **opened** the pipe (handle `0x310`) and
@@ -187,10 +187,10 @@ for its device. The pipe is the broker's **client-facing IPC surface** — the
 channel the game and other user-mode components use to talk to the broker — so
 it is deliberately less protected than the kernel control channel.
 
-**Inference:** the RICOCHET stack uses a **two-tier protection model**:
-- the **kernel device** (`\\.\Randgrid`) is **admin/protected-only** (denied to
+**Inference:** the GENERIC0 stack uses a **two-tier protection model**:
+- the **kernel device** (`\\.\Generic0`) is **admin/protected-only** (denied to
   non-admin), guarding the driver's IOCTL control surface;
-- the **user-mode broker pipe** (`\\.\pipe\COD.Broker.v1`) is **open to
+- the **user-mode broker pipe** (`\\.\pipe\GAME.Broker.v1`) is **open to
   user-mode clients**, guarding the broker's IPC surface.
 
 This is a meaningful live distinction: the *kernel* side is locked down harder
@@ -206,7 +206,7 @@ risk the broker's state.
 
 ## 6. Game process memory map (Observed)
 
-The capture opened the game `cod.exe` (PID 44880) and attempted to enumerate its
+The capture opened the game `game.exe` (PID 44880) and attempted to enumerate its
 modules and memory regions (Observed, `tier1_probe.game`):
 
 - **Observed:** the game **opened** with a user-mode handle (`0x310`).
@@ -300,7 +300,7 @@ outcome is a distinct, publishable finding about the driver's live policy.
 
 **Unresolved:** the actual injection outcome. This is the recommended next
 capture, run on a disposable game session with the driver's log/telemetry
-(`telescope`) watched for the resulting event.
+(`engine`) watched for the resulting event.
 
 ---
 
@@ -315,13 +315,13 @@ order:
    **active right-stripping** by the driver. This single re-run resolves the
    main Unresolved item in sections 6–7 and yields the real memory-trap surface.
 2. **Tier-3 injection** on a disposable game session (section 8), with the
-   `telescope` telemetry watched for the resulting event. Tests the live
+   `engine` telemetry watched for the resulting event. Tests the live
    process/thread-create callbacks and Code Integrity validation.
 3. **Elevated device open + IOCTL discovery.** An elevated opener should get
-   past the Access-Denied on `\\.\Randgrid` (section 4); from there, a
+   past the Access-Denied on `\\.\Generic0` (section 4); from there, a
    `DeviceIoControl` sweep recovers the driver's live IOCTL surface — the
    undocumented control channel the static report could not enumerate.
-4. **Broker pipe protocol exchange.** Speak the `\\.\pipe\COD.Broker.v1`
+4. **Broker pipe protocol exchange.** Speak the `\\.\pipe\GAME.Broker.v1`
    protocol (open + read/write, not just peek) to recover the broker's wire
    format and the broker↔game message flow.
 
@@ -334,13 +334,13 @@ Each follow-up is a separate, bounded capture that appends to
 
 | Static claim (docs 05–07) | Live confirmation (this report) |
 |---|---|
-| Driver imports `ObRegisterCallbacks` (doc 07, Observed) | **Observed:** `\\.\Randgrid` open **denied** to non-admin (error 5) — the callback is firing |
+| Driver imports `ObRegisterCallbacks` (doc 07, Observed) | **Observed:** `\\.\Generic0` open **denied** to non-admin (error 5) — the callback is firing |
 | Driver registers process-create + thread-create callbacks (doc 07) | **Inference:** the tier-3 injection pass is the direct runtime test of those callbacks (not yet run) |
-| Driver creates a device + symbolic link (doc 07) | **Observed:** `\\.\Randgrid` exists in the live device namespace |
-| Per-store driver selection (doc 05, from service-name strings) | **Observed:** 3 services registered, only `atvi-randgrid_sr` (Steam) **Running** |
+| Driver creates a device + symbolic link (doc 07) | **Observed:** `\\.\Generic0` exists in the live device namespace |
+| Per-store driver selection (doc 05, from service-name strings) | **Observed:** 3 services registered, only `gen0-generic0_sr` (Steam) **Running** |
 | Crash handler is per-engine (doc 05, from strings) | **Observed:** broker, bootstrapper, and game each have a `*CrashHandler.exe` child |
-| Build identity `sat`/`etu` (doc 05, from PDB strings) | **Observed:** on the live `codCrashHandler.exe` command line (`--engine_depot "sat" --engine_branch "etu"`) |
-| Broker exposes `\\.\pipe\COD.Broker.v1` (doc 05) | **Observed:** pipe present, **openable + peekable** by non-admin |
+| Build identity `sat`/`etu` (doc 05, from PDB strings) | **Observed:** on the live `gameCrashHandler.exe` command line (`--engine_depot "sat" --engine_branch "etu"`) |
+| Broker exposes `\\.\pipe\GAME.Broker.v1` (doc 05) | **Observed:** pipe present, **openable + peekable** by non-admin |
 
 The live pass does not contradict the static chain; it **confirms** the
 callback, device, service, and broker claims against the running system and
@@ -372,7 +372,7 @@ reproducible-by-hash artifact the way the static driver analysis is.
 
 ## Appendix A — Reproduce
 
-Requirements: Python 3.11+, Windows, a running RICOCHET game (any store).
+Requirements: Python 3.11+, Windows, a running GENERIC0 game (any store).
 No C compiler, no driver, no extra packages (pure `ctypes` + stdlib).
 
 ```powershell
@@ -386,7 +386,7 @@ python .\scripts\live_capture.py --game-pid <PID> --max-tier 3 --inject-dll .\my
 Find the game PID:
 
 ```powershell
-Get-CimInstance Win32_Process -Filter "Name='cod.exe'" | Select-Object ProcessId
+Get-CimInstance Win32_Process -Filter "Name='game.exe'" | Select-Object ProcessId
 ```
 
 The script prints a one-line summary to stdout and writes the full JSON to
